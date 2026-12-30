@@ -881,15 +881,16 @@
 
       // Efek tebasan: Hit 1 (tangan kiri) fokus depan, Hit 2 (tangan kanan) sapuan area luas
       slashes.push({
-        x: player.x + dir * (isSecondHit ? 38 : 26),
-        y: player.y - 26,
-        radius: isSecondHit ? 78 : 44,
-        startAngle: isSecondHit ? -1.15 : -0.55,
-        endAngle: isSecondHit ? 1.15 : 0.48,
-        life: isSecondHit ? 0.28 : 0.16,
-        maxLife: isSecondHit ? 0.28 : 0.16,
+        x: player.x + dir * (isSecondHit ? 36 : 24),
+        y: player.y - 24,
+        radius: isSecondHit ? 88 : 46,
+        startAngle: isSecondHit ? -1.25 : -0.65,
+        endAngle: isSecondHit ? 1.25 : 0.55,
+        life: isSecondHit ? 0.30 : 0.18,
+        maxLife: isSecondHit ? 0.30 : 0.18,
         color: isSecondHit ? '#fde047' : '#38bdf8',
         isArea: isSecondHit,
+        hand: player.hand,
         facing: dir
       });
 
@@ -1755,10 +1756,23 @@
         if (t < skillCd.recall) return;
         skillCd.recall = t + 3.0;
         if (typeof player !== 'undefined') {
-          const anchor = window.zoneAnchor || { x: 800, y: 540 };
+          const rawAnchor = window.zoneAnchor || { x: WORLD_W * 0.50, y: WORLD_H * (BLUE_RING.cy + BLUE_RING.ry + 0.01) };
+          const ringExit = {
+            x: BLUE_RING.cx * WORLD_W,
+            y: (BLUE_RING.cy + BLUE_RING.ry + 0.012) * WORLD_H
+          };
+          const anchor = (typeof snapToBluePath === 'function')
+            ? snapToBluePath(rawAnchor.x, rawAnchor.y)
+            : ringExit;
+          // Pastikan tidak jatuh di dalam lingkaran air mancur
+          const finalAnchor = (typeof isWalkable === 'function' && isWalkable(anchor.x, anchor.y))
+            ? anchor
+            : ringExit;
           if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(56, 189, 248, 0.85)', 10);
-          player.x = anchor.x;
-          player.y = anchor.y;
+          player.dashTime = 0;
+          player.attackTime = 0;
+          player.x = finalAnchor.x;
+          player.y = finalAnchor.y;
           player.z = 22;
           player.vz = 0;
           if (typeof particles !== 'undefined') {
