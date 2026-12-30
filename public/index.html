@@ -1201,6 +1201,22 @@
       ctx.restore();
     }
 
+    function getAttackCurve() {
+      if (!player || player.attackTime <= 0 || !player.attackDuration) {
+        return { active: false, t: 0, angle: 0, lean: 0, bob: 0 };
+      }
+      const t = Math.max(0, Math.min(1, 1 - (player.attackTime / player.attackDuration)));
+      const swing = Math.sin(t * Math.PI);
+      const isRight = player.hand === 'right';
+      return {
+        active: true,
+        t,
+        angle: isRight ? swing * 0.24 : -swing * 0.16,
+        lean: isRight ? swing * 22 : swing * 12,
+        bob: -swing * 6
+      };
+    }
+
     function drawHero() {
       for (const gh of ghosts) {
         if (spriteLoaded) {
