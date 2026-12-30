@@ -780,19 +780,27 @@
       }
     }
 
-    // Navmesh sesuai BLOK MERAH (plaza luas + cabang tangga/jembatan, kecuali air mancur tengah & sungai)
+    // Navmesh presisi blok merah (14999_2.jpg): plaza utama + sayap kiri/kanan + jembatan bawah, eksklusi air mancur & sungai
     const RED_WALK_POLYS = [
-      // Plaza utama melingkar (menutup hampir seluruh area merah tengah)
+      // Blok merah utama (plaza tengah + sayap atas kiri/kanan + tepi jembatan)
       [
-        { x: 0.25, y: 0.36 }, { x: 0.43, y: 0.40 }, { x: 0.50, y: 0.35 }, { x: 0.57, y: 0.40 },
-        { x: 0.78, y: 0.34 }, { x: 0.84, y: 0.47 }, { x: 0.96, y: 0.54 }, { x: 0.90, y: 0.64 },
-        { x: 0.77, y: 0.74 }, { x: 0.62, y: 0.82 }, { x: 0.38, y: 0.82 }, { x: 0.22, y: 0.74 },
-        { x: 0.08, y: 0.64 }, { x: 0.04, y: 0.54 }, { x: 0.16, y: 0.46 }
+        { x: 0.42, y: 0.35 }, { x: 0.58, y: 0.35 },
+        { x: 0.74, y: 0.38 }, { x: 0.85, y: 0.51 }, { x: 0.99, y: 0.49 },
+        { x: 0.95, y: 0.60 }, { x: 0.82, y: 0.67 }, { x: 0.73, y: 0.76 },
+        { x: 0.58, y: 0.83 }, { x: 0.42, y: 0.83 }, { x: 0.27, y: 0.76 },
+        { x: 0.17, y: 0.67 }, { x: 0.04, y: 0.60 }, { x: 0.01, y: 0.53 },
+        { x: 0.15, y: 0.52 }, { x: 0.26, y: 0.38 }
       ],
-      // Cabang kiri (tangga & jalur bawah)
-      [ { x: 0.00, y: 0.63 }, { x: 0.22, y: 0.58 }, { x: 0.34, y: 0.75 }, { x: 0.06, y: 1.00 }, { x: 0.00, y: 1.00 } ],
-      // Cabang kanan (tangga & jalur bawah)
-      [ { x: 0.78, y: 0.58 }, { x: 1.00, y: 0.63 }, { x: 1.00, y: 1.00 }, { x: 0.90, y: 1.00 }, { x: 0.66, y: 0.75 } ]
+      // Cabang merah kiri bawah (menuju tepi bawah kiri, hindari kolam tengah bawah)
+      [
+        { x: 0.00, y: 0.66 }, { x: 0.24, y: 0.62 }, { x: 0.33, y: 0.76 },
+        { x: 0.08, y: 0.98 }, { x: 0.00, y: 0.95 }
+      ],
+      // Cabang merah kanan bawah (menuju tepi bawah kanan, hindari kolam tengah bawah)
+      [
+        { x: 0.76, y: 0.62 }, { x: 1.00, y: 0.66 }, { x: 1.00, y: 0.95 },
+        { x: 0.92, y: 0.98 }, { x: 0.67, y: 0.76 }
+      ]
     ];
     const BLUE_PATH_SEGMENTS = [
       [0.24, 0.36, 0.36, 0.45], [0.76, 0.36, 0.64, 0.45],
@@ -801,13 +809,18 @@
     ];
     const BLUE_RING = { cx: 0.50, cy: 0.585, rx: 0.215, ry: 0.165 };
     const BLUE_CORRIDOR_HALF_W = 0.06;
-    const FOUNTAIN = { cx: 0.50, cy: 0.585, rx: 0.082, ry: 0.062 };
+    const FOUNTAIN = { cx: 0.50, cy: 0.585, rx: 0.086, ry: 0.066 };
     const FORBIDDEN_RECTS = [
-      { x0: 0.00, y0: 0.00, x1: 1.00, y1: 0.33 },
-      { x0: 0.22, y0: 0.85, x1: 0.78, y1: 1.00 }
+      { x0: 0.00, y0: 0.00, x1: 1.00, y1: 0.34 },
+      // Blokir penuh area sungai/kolam bawah (jembatan & air di bawah plaza)
+      { x0: 0.18, y0: 0.80, x1: 0.82, y1: 1.00 }
     ];
     const WATER_ZONES = [
-      [ { x: 0.25, y: 0.84 }, { x: 0.75, y: 0.84 }, { x: 0.80, y: 1.00 }, { x: 0.20, y: 1.00 } ]
+      // Kolam/sungai bawah tengah & sisi jembatan
+      [ { x: 0.16, y: 0.79 }, { x: 0.84, y: 0.79 }, { x: 0.92, y: 1.00 }, { x: 0.08, y: 1.00 } ],
+      // Kolam/sungai kiri & kanan samping
+      [ { x: 0.00, y: 0.76 }, { x: 0.22, y: 0.76 }, { x: 0.22, y: 1.00 }, { x: 0.00, y: 1.00 } ],
+      [ { x: 0.78, y: 0.76 }, { x: 1.00, y: 0.76 }, { x: 1.00, y: 1.00 }, { x: 0.78, y: 1.00 } ]
     ];
     const WALK_POLYS = RED_WALK_POLYS;
 
@@ -844,19 +857,30 @@
 
     function snapToBluePath(x, y) {
       if (isWalkable(x, y)) return { x, y };
-      let bestX = WORLD_W * 0.36, bestY = WORLD_H * 0.56, bestD = Infinity;
-      for (let i = 0; i < 36; i++) {
-        const a = (i / 36) * Math.PI * 2;
-        const px = (0.50 + Math.cos(a) * 0.16) * WORLD_W;
-        const py = (0.585 + Math.sin(a) * 0.12) * WORLD_H;
-        if (!isWalkable(px, py)) continue;
-        const d = Math.hypot(x - px, y - py);
-        if (d < bestD) { bestD = d; bestX = px; bestY = py; }
+      let bestX = WORLD_W * 0.50, bestY = WORLD_H * 0.50, bestD = Infinity;
+      const rings = [0.14, 0.22, 0.30];
+      for (const r of rings) {
+        for (let i = 0; i < 36; i++) {
+          const a = (i / 36) * Math.PI * 2;
+          const px = (0.50 + Math.cos(a) * r) * WORLD_W;
+          const py = (0.58 + Math.sin(a) * r * 0.65) * WORLD_H;
+          if (!isWalkable(px, py)) continue;
+          const d = Math.hypot(x - px, y - py);
+          if (d < bestD) { bestD = d; bestX = px; bestY = py; }
+        }
       }
       return { x: bestX, y: bestY };
     }
 
     // Player & Combat State
+    const floatingTexts = [];
+    let respawnInvuln = 0;
+    const BASE_SPAWN = { x: WORLD_W * 0.36, y: WORLD_H * 0.56 };
+
+    function pushFloatingText(x, y, text, color = '#fff', scale = 1) {
+      floatingTexts.push({ x, y, text, color, life: 0.95, maxLife: 0.95, scale });
+    }
+
     const player = {
       x: WORLD_W * 0.34,
       y: WORLD_H * 0.50,
@@ -1367,7 +1391,7 @@
       const sy = dy / steps;
       for (let i = 0; i < steps; i++) {
         const tx = clamp(player.x + sx, 16, WORLD_W - 16);
-        const ty = clamp(player.y + sy, 120, WORLD_H - 12);
+        const ty = clamp(player.y + sy, WORLD_H * 0.35, WORLD_H * 0.78);
         if (isWalkable(tx, ty)) {
           player.x = tx; player.y = ty;
         } else if (isWalkable(tx, player.y)) {
@@ -1642,7 +1666,7 @@
         const stepX = (desiredX - dc.x) * Math.min(1, dt * 6.5);
         const stepY = (desiredY - dc.y) * Math.min(1, dt * 6.5);
         const candX = clamp(dc.x + stepX, 20, WORLD_W - 20);
-        const candY = clamp(dc.y + stepY, 120, WORLD_H - 16);
+        const candY = clamp(dc.y + stepY, WORLD_H * 0.35, WORLD_H * 0.78);
         if (typeof isWalkable === 'function' && isWalkable(candX, candY)) {
           dc.x = candX;
           dc.y = candY;
@@ -1709,6 +1733,59 @@
       } else if (dc) {
         dc.active = false;
       }
+      // Update invulnerability & respawn ke base awal jika darah habis
+      if (respawnInvuln > 0) respawnInvuln = Math.max(0, respawnInvuln - dt);
+      const maxHpVal = player.maxHp || 100;
+      if ((player.hp || 0) <= 0) {
+        const safeBase = (typeof snapToBluePath === 'function') ? snapToBluePath(BASE_SPAWN.x, BASE_SPAWN.y) : BASE_SPAWN;
+        player.x = safeBase.x;
+        player.y = safeBase.y;
+        player.z = 16;
+        player.vz = 0;
+        player.hp = maxHpVal;
+        player.state = 'idle';
+        respawnInvuln = 2.2;
+        pushFloatingText(player.x, player.y - 62, 'BASE RESPAWN', '#38bdf8', 1.2);
+        if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(56,189,248,0.95)', 18);
+      }
+
+      // Bar darah hero di atas kepala hero
+      {
+        const hpRatio = Math.max(0, Math.min(1, (player.hp || 0) / maxHpVal));
+        const bw = 64, bh = 8;
+        const bx = player.x - bw / 2;
+        const by = player.y - (player.z || 0) - 82;
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+        ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+        ctx.fillStyle = hpRatio > 0.45 ? '#22c55e' : (hpRatio > 0.2 ? '#eab308' : '#ef4444');
+        ctx.fillRect(bx, by, bw * hpRatio, bh);
+        ctx.font = '700 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`${Math.ceil(player.hp)}/${maxHpVal}`, player.x, by - 3);
+        ctx.restore();
+      }
+
+      // Render floating damage / MISS / FULL HP text
+      for (let fi = floatingTexts.length - 1; fi >= 0; fi--) {
+        const ft = floatingTexts[fi];
+        ft.life -= dt;
+        ft.y -= dt * 34;
+        if (ft.life <= 0) { floatingTexts.splice(fi, 1); continue; }
+        const alpha = Math.min(1, ft.life / (ft.maxLife * 0.45));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = `800 ${Math.round(13 * (ft.scale || 1))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
       drawSlashes();
       try {
       // --- Monster AI & Combat (4x3 spritesheet: row 0=idle, row 1=walk, row 2=attack) ---
@@ -1765,13 +1842,23 @@
         const dy = player.y - m.y;
         const dist = Math.hypot(dx, dy);
 
-        // Terkena hit hero
+        // Terkena hit hero (damage berbeda jika ada cloning aktif)
         if (heroAttacking && dist <= heroHitRange && m.hitFlash <= 0.05) {
-          const dmg = (player.attackDuration && player.attackDuration >= 0.5) ? 45 : (player.combo === 0 ? 28 : 18);
+          const isUltHit = (player.attackDuration && player.attackDuration >= 0.5);
+          const baseDmg = isUltHit ? 45 : (player.combo === 0 ? 28 : 18);
+          const cloneActive = !!(window.__doubleHeroUntil && (performance.now() / 1000) < window.__doubleHeroUntil);
+          const cloneBonus = cloneActive ? (isUltHit ? 22 : 14) : 0;
+          const dmg = baseDmg + cloneBonus;
           m.hp = Math.max(0, m.hp - dmg);
           m.hitFlash = 0.28;
-          m.aggroTimer = 6.5;
+          m.aggroTimer = 7.0;
           m.state = 'chase';
+          pushFloatingText(
+            m.x, m.y - 44,
+            cloneActive ? `-${dmg} (CLONE)` : `-${dmg}`,
+            cloneActive ? '#fde047' : '#ffffff',
+            cloneActive ? 1.15 : 1.0
+          );
           const kb = (dist > 1) ? (dx / dist) : (player.facing || 1);
           const snKb = snapToBluePath(clamp(m.x + kb * 26, 40, WORLD_W - 40), m.y);
           m.x = snKb.x; m.y = snKb.y;
@@ -1782,12 +1869,21 @@
           m.aggroTimer = Math.max(0, m.aggroTimer - dt);
           if (Math.abs(dx) > 4) m.facing = dx >= 0 ? 1 : -1;
 
-          if (dist <= 76) {
+          if (dist <= 86) {
             m.state = 'attack';
             if (m.atkCooldown <= 0) {
-              m.atkCooldown = 1.35;
+              m.atkCooldown = 1.25;
               m.atkAnim = 0.45;
-              player.hp = Math.max(0, (player.hp || 100) - 8);
+              const mLv = m.level || 1;
+              const mDmg = 8 + mLv * 4;
+              const cloneActive = !!(window.__doubleHeroUntil && (performance.now() / 1000) < window.__doubleHeroUntil);
+              const missChance = cloneActive ? 0.40 : 0.28;
+              if (respawnInvuln > 0 || Math.random() < missChance) {
+                pushFloatingText(player.x, player.y - 54, 'MISS', '#7dd3fc', 1.15);
+              } else {
+                player.hp = Math.max(0, (player.hp || 100) - mDmg);
+                pushFloatingText(player.x, player.y - 54, `-${mDmg}`, '#f87171', 1.05);
+              }
               if (typeof slashes !== 'undefined') {
                 slashes.push({
                   x: m.x + m.facing * 26,
@@ -2054,7 +2150,8 @@
           readyAt.blink = t + CD.blink;
           const dir = player.facing || 1;
           const tx = clamp(player.x + dir * 130, 24, WORLD_W - 24);
-          const sn = (typeof snapToBluePath === 'function') ? snapToBluePath(tx, player.y) : { x: tx, y: player.y };
+          const safeY = clamp(player.y, WORLD_H * 0.35, WORLD_H * 0.78);
+          const sn = (typeof snapToBluePath === 'function') ? snapToBluePath(tx, safeY) : { x: tx, y: safeY };
           if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(192,132,252,0.9)', 10);
           player.x = sn.x; player.y = sn.y;
           if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(250,204,21,0.9)', 10);
@@ -2160,7 +2257,9 @@
           const t = nowSec();
           if (t < readyAt.heal) return;
           readyAt.heal = t + CD.heal;
-          player.hp = Math.min(player.maxHp || 100, (player.hp || 100) + 45);
+          const maxH = player.maxHp || 100;
+          player.hp = maxH;
+          pushFloatingText(player.x, player.y - 58, 'FULL HP', '#4ade80', 1.15);
           if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(74,222,128,0.95)', 14);
         });
       }
