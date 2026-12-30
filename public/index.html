@@ -525,17 +525,17 @@
       right: 16px !important; bottom: 18px !important;
     }
     #btn-dash {
-      background: url('./hud-ultimate.png') center/contain no-repeat !important;
+      background: url('./hud-ultimate.png?v=47') center/contain no-repeat !important;
       width: 72px !important; height: 72px !important;
       right: 26px !important; bottom: 124px !important;
     }
     #btn-jump {
-      background: url('./hud-jump.png') center/contain no-repeat !important;
+      background: url('./hud-jump.png?v=47') center/contain no-repeat !important;
       width: 66px !important; height: 66px !important;
       right: 108px !important; bottom: 96px !important;
     }
     #btn-run {
-      background: url('./hud-blink.png') center/contain no-repeat !important;
+      background: url('./hud-blink.png?v=47') center/contain no-repeat !important;
       width: 64px !important; height: 64px !important;
       right: 118px !important; bottom: 20px !important;
     }
@@ -1151,16 +1151,7 @@
       ctx.fillRect(140, 240, 250, 200);
       ctx.fillRect(1210, 240, 250, 200);
 
-      ctx.fillStyle = '#cbd5e1';
-      WALK_POLYS.forEach(poly => {
-        ctx.beginPath();
-        poly.forEach((p, idx) => {
-          if (idx === 0) ctx.moveTo(p.x * WORLD_W, p.y * WORLD_H);
-          else ctx.lineTo(p.x * WORLD_W, p.y * WORLD_H);
-        });
-        ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.stroke();
-      });
+      drawNavMaskPolys(ctx, '#cbd5e1', '#94a3b8', 4);
 
       ctx.fillStyle = '#64748b';
       ctx.beginPath();
@@ -1172,18 +1163,30 @@
       ctx.fill();
     }
 
+    function drawNavMaskPolys(ctx, fillStyle, strokeStyle, lineWidth) {
+      if (typeof NAV_MASK === 'undefined') return;
+      ctx.save();
+      const cw = WORLD_W / NAV_COLS;
+      const ch = WORLD_H / NAV_ROWS;
+      ctx.fillStyle = fillStyle;
+      for (let gy = 0; gy < NAV_ROWS; gy++) {
+        for (let gx = 0; gx < NAV_COLS; gx++) {
+          if (NAV_MASK[gy][gx] === '1') {
+            ctx.fillRect(gx * cw, gy * ch, cw + 0.6, ch + 0.6);
+          }
+        }
+      }
+      if (strokeStyle) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lineWidth || 2;
+        ctx.strokeRect(0, WORLD_H * 0.14, WORLD_W, WORLD_H * 0.82);
+      }
+      ctx.restore();
+    }
+
     function drawNavmeshOverlay() {
       ctx.save();
-      WALK_POLYS.forEach(poly => {
-        ctx.beginPath();
-        poly.forEach((p, idx) => {
-          if (idx === 0) ctx.moveTo(p.x * WORLD_W, p.y * WORLD_H);
-          else ctx.lineTo(p.x * WORLD_W, p.y * WORLD_H);
-        });
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(34, 197, 94, 0.25)'; ctx.fill();
-        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.stroke();
-      });
+      drawNavMaskPolys(ctx, 'rgba(34, 197, 94, 0.25)', '#4ade80', 3);
       WATER_ZONES.forEach(wz => {
         ctx.beginPath();
         wz.forEach((p, idx) => {
@@ -1216,12 +1219,7 @@
 
       mctx.strokeStyle = 'rgba(74, 222, 128, 0.75)';
       mctx.lineWidth = 1;
-      WALK_POLYS.forEach(poly => {
-        mctx.beginPath();
-        poly.forEach((p, i) => {
-          if (i === 0) mctx.moveTo(p.x * mw, p.y * mh);
-          else mctx.lineTo(p.x * mw, p.y * mh);
-        });
+      drawNavMaskPolys(ctx, 'rgba(34, 197, 94, 0.22)', '#4ade80', 2);
         mctx.closePath(); mctx.stroke();
       });
 
