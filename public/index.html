@@ -1336,11 +1336,13 @@
         mImg.src = './monster-sprite.png';
         window.__monsterImg = mImg;
         window.__monsterImgLoaded = false;
-        mImg.onload = () => { window.__monsterImgLoaded = true; };
+        mImg.onload = () => { window.__monsterImgLoaded = true; }; mImg.onerror = () => { window.__monsterImgLoaded = false; };
 
+        const hx = (typeof player !== 'undefined' && player.x) ? player.x : 800;
+        const hy = (typeof player !== 'undefined' && player.y) ? player.y : 540;
         window.__monsters = [
-          { id: 'm1', x: 1040, y: 550, homeX: 1040, homeY: 550, hp: 100, maxHp: 100, state: 'idle', facing: -1, animTimer: 0, frame: 0, atkCooldown: 0, atkAnim: 0, aggroTimer: 0, hitFlash: 0, deadTimer: 0 },
-          { id: 'm2', x: 560,  y: 590, homeX: 560,  homeY: 590, hp: 100, maxHp: 100, state: 'idle', facing: 1,  animTimer: 0, frame: 0, atkCooldown: 0, atkAnim: 0, aggroTimer: 0, hitFlash: 0, deadTimer: 0 }
+          { id: 'm1', x: hx + 140, y: hy + 10, homeX: hx + 140, homeY: hy + 10, hp: 100, maxHp: 100, state: 'idle', facing: -1, animTimer: 0, frame: 0, atkCooldown: 0, atkAnim: 0, aggroTimer: 0, hitFlash: 0, deadTimer: 0 },
+          { id: 'm2', x: hx - 140, y: hy + 20, homeX: hx - 140, homeY: hy + 20, hp: 100, maxHp: 100, state: 'idle', facing: 1,  animTimer: 0, frame: 0, atkCooldown: 0, atkAnim: 0, aggroTimer: 0, hitFlash: 0, deadTimer: 0 }
         ];
       }
 
@@ -1416,12 +1418,8 @@
           } else {
             m.state = 'chase';
             const spd = 115;
-            const nx = clamp(m.x + (dx / Math.max(1, dist)) * spd * dt, 80, WORLD_W - 80);
-            const ny = clamp(m.y + (dy / Math.max(1, dist)) * spd * 0.72 * dt, 220, WORLD_H - 60);
-            if (typeof isWalkable === 'function' ? isWalkable(nx, ny) : true) {
-              m.x = nx;
-              m.y = ny;
-            }
+            m.x = clamp(m.x + (dx / Math.max(1, dist)) * spd * dt, 80, WORLD_W - 80);
+            m.y = clamp(m.y + (dy / Math.max(1, dist)) * spd * 0.72 * dt, 220, WORLD_H - 60);
           }
         } else {
           // Diam & patrol pelan di sekitar home
@@ -1475,10 +1473,14 @@
           }
           ctx.restore();
         } else {
-          ctx.fillStyle = m.hitFlash > 0 ? '#fde047' : '#2dd4bf';
+          ctx.fillStyle = m.hitFlash > 0 ? '#fde047' : '#14b8a6';
           ctx.beginPath();
-          ctx.arc(0, -34, 28, 0, Math.PI * 2);
+          ctx.arc(0, -36, 32, 0, Math.PI * 2);
           ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('MON', 0, -32);
         }
 
         // HP Bar monster
