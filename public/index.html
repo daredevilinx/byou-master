@@ -228,6 +228,32 @@
       border-color: #facc15;
       background: radial-gradient(circle at 30% 28%, rgba(234, 179, 8, 0.48), rgba(69, 26, 3, 0.78));
     }
+    .moba-skill-mini {
+      position: relative;
+      overflow: hidden;
+    }
+    .skill-fill {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 100%;
+      background: linear-gradient(to top, rgba(34, 197, 94, 0.55), rgba(74, 222, 128, 0.22));
+      pointer-events: none;
+      transition: height 0.1s linear;
+      z-index: 0;
+    }
+    .moba-skill-mini svg {
+      position: relative;
+      z-index: 1;
+      width: 20px;
+      height: 20px;
+    }
+    .btn-label { display: none !important; }
+    #btn-fs-float { font-size: 0; padding: 6px 8px; }
+    #btn-fs-float::before {
+      content: "⛶";
+      font-size: 14px;
+      line-height: 1;
+    }
     .moba-skill-mini:active, .moba-skill-mini.pressed {
       transform: scale(0.88);
       border-color: #ffffff;
@@ -318,8 +344,8 @@
     #btn-jump svg.btn-icon { color: #bae6fd; }
 
     #btn-dash {
-      right: 104px;
-      bottom: 78px;
+      right: 34px;
+      bottom: 116px;
       width: 54px;
       height: 54px;
       background: radial-gradient(circle at 32% 28%, rgba(8, 145, 178, 0.26) 0%, rgba(8, 47, 73, 0.16) 85%);
@@ -330,8 +356,8 @@
     #btn-dash .cd-ring circle { stroke: #22d3ee; }
 
     #btn-run {
-      right: 34px;
-      bottom: 116px;
+      right: 104px;
+      bottom: 78px;
       width: 54px;
       height: 54px;
       background: radial-gradient(circle at 32% 28%, rgba(234, 88, 12, 0.26) 0%, rgba(28, 25, 23, 0.16) 85%);
@@ -382,7 +408,7 @@
     if (document.getElementById('byou-err-box')) return;
     const box = document.createElement('pre');
     box.id = 'byou-err-box';
-    box.style.cssText = 'position:fixed;inset:52px 12px auto 12px;z-index:2147483647;background:#450a0a;color:#fecaca;border:1px solid #f87171;padding:10px;border-radius:10px;font-size:11px;white-space:pre-wrap;font-family:monospace;';
+    box.style.cssText = 'position:fixed;inset:52px 12px auto 12px;z-index:2147483647;pointer-events:none;background:#450a0a;color:#fecaca;border:1px solid #f87171;padding:10px;border-radius:10px;font-size:11px;white-space:pre-wrap;font-family:monospace;';
     box.textContent = 'JS ERROR: ' + (e.message || e.type) + (e.lineno ? ' (line ' + e.lineno + ')' : '');
     (document.body || document.documentElement).appendChild(box);
   });
@@ -390,7 +416,7 @@
     if (document.getElementById('byou-err-box')) return;
     const box = document.createElement('pre');
     box.id = 'byou-err-box';
-    box.style.cssText = 'position:fixed;inset:52px 12px auto 12px;z-index:2147483647;background:#450a0a;color:#fecaca;border:1px solid #f87171;padding:10px;border-radius:10px;font-size:11px;white-space:pre-wrap;font-family:monospace;';
+    box.style.cssText = 'position:fixed;inset:52px 12px auto 12px;z-index:2147483647;pointer-events:none;background:#450a0a;color:#fecaca;border:1px solid #f87171;padding:10px;border-radius:10px;font-size:11px;white-space:pre-wrap;font-family:monospace;';
     box.textContent = 'PROMISE ERROR: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason));
     (document.body || document.documentElement).appendChild(box);
   });
@@ -433,17 +459,16 @@
           <path d="M16 11l-3-2-4 1-2 3"/>
           <path d="M4 13H2M5 9H3"/>
         </svg>
-        <span class="btn-label">LARI</span>
       </button>
 
-      <button id="btn-dash" class="action-btn" aria-label="Dash">
+      <button id="btn-dash" class="action-btn" aria-label="Ultimate">
         <svg class="cd-ring" viewBox="0 0 100 100">
           <circle id="dash-cd-circle" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="0"></circle>
         </svg>
-        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z" fill="currentColor" fill-opacity="0.25"/>
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 3 2.7 5.6L21 9.5l-4.5 4.3 1.1 6.2L12 17l-5.6 3 1.1-6.2L3 9.5l6.3-.9Z" fill="currentColor" fill-opacity="0.28"/>
+          <circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>
         </svg>
-        <span class="btn-label">DASH</span>
       </button>
 
       <button id="btn-jump" class="action-btn" aria-label="Lompat">
@@ -452,7 +477,6 @@
           <path d="m5 12 7-7 7 7"/>
           <path d="M8 19h8"/>
         </svg>
-        <span class="btn-label">LOMPAT</span>
       </button>
 
 
@@ -469,13 +493,29 @@
           <path d="M11 19l-6-6"/>
           <path d="M8 16l-4 4"/>
         </svg>
-        <span class="btn-label">SERANG</span>
       </button>
     </div>
     <div id="bottom-skill-bar" aria-label="Skill Bar">
-      <button id="btn-skill-blink" class="moba-skill-mini" aria-label="Blink">BLINK</button>
-      <button id="btn-skill-debuff" class="moba-skill-mini" aria-label="Debuff">DEBUFF</button>
-      <button id="btn-skill-burst" class="moba-skill-mini" aria-label="Burst">BURST</button>
+      <button id="btn-skill-blink" class="moba-skill-mini" aria-label="Blink">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"/>
+          <path d="m13 6 6 6-6 6"/>
+          <circle cx="5" cy="12" r="2" fill="currentColor"/>
+        </svg>
+      </button>
+      <button id="btn-skill-debuff" class="moba-skill-mini" aria-label="Heal">
+        <span id="heal-fill-bar" class="skill-fill" style="height:100%;"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+      <button id="btn-skill-burst" class="moba-skill-mini" aria-label="Recall">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5 12 3l9 7.5"/>
+          <path d="M5 9.5V20h14V9.5"/>
+          <path d="M10 20v-6h4v6"/>
+        </svg>
+      </button>
     </div>
     <button id="btn-fs-float" type="button" aria-label="Layar Penuh">FULLSCREEN</button>
   </div>
@@ -510,6 +550,7 @@
     // World Logical Resolution (16:9 Modern City Plaza)
     const WORLD_W = 1600;
     const WORLD_H = 900;
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
     // Asset Loading
     let bgLoaded = false;
@@ -755,6 +796,15 @@
       setTimeout(() => btnDash.classList.remove('pressed'), 150);
     }
     btnDash.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerDash(); });
+    if (typeof btnAttack !== 'undefined' && btnAttack) {
+      const onAtk = (e) => {
+        e.preventDefault();
+        btnAttack.classList.add('pressed');
+        triggerAttack();
+        setTimeout(() => btnAttack.classList.remove('pressed'), 140);
+      };
+      btnAttack.addEventListener('pointerdown', onAtk);
+    }
 
     function triggerAttack() {
       if (player.attackCooldown > 0) return;
@@ -768,7 +818,7 @@
 
       const dir = player.facing;
       const lunge = isSecondHit ? 28 : 13;
-      const nx = clamp(player.x + dir * lunge, 40, WORLD_W - 40);
+      const nx = (typeof clamp === 'function' ? clamp : (v, a, b) => Math.max(a, Math.min(b, v)))(player.x + dir * lunge, 40, WORLD_W - 40);
       if (isWalkable(nx, player.y)) player.x = nx;
 
       // Efek tebasan: Hit 1 (tangan kiri) fokus depan, Hit 2 (tangan kanan) sapuan area luas
@@ -1344,20 +1394,141 @@
         btn.addEventListener('pointercancel', release);
       }
 
+      const HEAL_COOLDOWN = 15.0;
+      let skillCd = { blink: 0, healReadyAt: 0, recall: 0 };
+      const nowSec = () => performance.now() / 1000;
+
+      // Anchor Recall: kota = air mancur, hutan monster (nanti) = pintu masuk hutan
+      window.zoneAnchor = window.zoneAnchor || { zone: 'plaza', x: 800, y: 540 };
+      function setRecallAnchor(zone, x, y) {
+        window.zoneAnchor = { zone, x, y };
+      }
+      window.setRecallAnchor = setRecallAnchor;
+
+      function triggerUltimate() {
+        if (typeof player === 'undefined') return;
+        player.state = 'attack';
+        player.vz = Math.max(player.vz || 0, 380);
+        player.z = Math.max(player.z || 0, 14);
+        player.attackDuration = 0.55;
+        player.attackTime = 0.55;
+        player.attackCooldown = 0.45;
+        player.combo = 0;
+
+        // 360° dual-slash + shockwave + ghost afterimages
+        const dirs = [-1, 1];
+        dirs.forEach((d, idx) => {
+          if (typeof slashes !== 'undefined') {
+            slashes.push({
+              x: player.x + d * 34,
+              y: player.y - 26,
+              radius: 108,
+              startAngle: -1.5,
+              endAngle: 1.5,
+              life: 0.36 + idx * 0.06,
+              maxLife: 0.42,
+              color: idx === 0 ? '#facc15' : '#c084fc',
+              isArea: true,
+              facing: d
+            });
+          }
+          if (typeof ghosts !== 'undefined') {
+            ghosts.push({
+              x: player.x - d * 24,
+              y: player.y,
+              z: (player.z || 0) + 18,
+              facing: d,
+              scale: 1.05,
+              alpha: 0.85,
+              col: 1,
+              row: 1
+            });
+          }
+        });
+        if (typeof particles !== 'undefined') {
+          particles.push({
+            x: player.x, y: player.y - 12, vx: 0, vy: 0,
+            radius: 14, maxRadius: 132, life: 0.45, maxLife: 0.45,
+            type: 'ring', color: 'rgba(250, 204, 21, 0.95)'
+          });
+        }
+        if (typeof spawnDust === 'function') {
+          spawnDust(player.x, player.y, 'rgba(253, 224, 71, 0.9)', 14);
+        }
+      }
+      window.triggerUltimate = triggerUltimate;
+
+      // Rebind btn-dash to Ultimate
+      const dashEl = document.getElementById('btn-dash');
+      if (dashEl) {
+        const cloneDash = dashEl.cloneNode(true);
+        dashEl.parentNode.replaceChild(cloneDash, dashEl);
+        cloneDash.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          cloneDash.classList.add('pressed');
+          triggerUltimate();
+          setTimeout(() => cloneDash.classList.remove('pressed'), 220);
+        });
+      }
+
       bindSkill(blinkBtn, () => {
+        const t = nowSec();
+        if (t < skillCd.blink) return;
+        skillCd.blink = t + 1.2;
         if (typeof triggerDash === 'function') triggerDash();
       });
+
       bindSkill(debuffBtn, () => {
-        if (typeof spawnDust === 'function' && typeof player !== 'undefined') {
-          spawnDust(player.x, player.y, 'rgba(56, 189, 248, 0.9)', 10);
+        const t = nowSec();
+        if (t < skillCd.healReadyAt) return;
+        skillCd.healReadyAt = t + HEAL_COOLDOWN;
+        if (typeof player !== 'undefined') {
+          player.hp = Math.min(player.maxHp || 100, (player.hp || 100) + 35);
+          player.energy = Math.min(100, (player.energy || 100) + 30);
+          if (typeof particles !== 'undefined') {
+            particles.push({
+              x: player.x, y: player.y - 10, vx: 0, vy: 0,
+              radius: 12, maxRadius: 88, life: 0.5, maxLife: 0.5,
+              type: 'ring', color: 'rgba(74, 222, 128, 0.92)'
+            });
+          }
+          if (typeof spawnDust === 'function') {
+            spawnDust(player.x, player.y, 'rgba(74, 222, 128, 0.9)', 12);
+          }
         }
       });
+
       bindSkill(burstBtn, () => {
-        if (typeof player !== 'undefined' && typeof triggerAttack === 'function') {
-          player.combo = 1;
-          triggerAttack();
+        const t = nowSec();
+        if (t < skillCd.recall) return;
+        skillCd.recall = t + 3.0;
+        if (typeof player !== 'undefined') {
+          const anchor = window.zoneAnchor || { x: 800, y: 540 };
+          if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(56, 189, 248, 0.85)', 10);
+          player.x = anchor.x;
+          player.y = anchor.y;
+          player.z = 22;
+          player.vz = 0;
+          if (typeof particles !== 'undefined') {
+            particles.push({
+              x: anchor.x, y: anchor.y - 10, vx: 0, vy: 0,
+              radius: 10, maxRadius: 96, life: 0.42, maxLife: 0.42,
+              type: 'ring', color: 'rgba(168, 85, 247, 0.92)'
+            });
+          }
+          if (typeof spawnDust === 'function') spawnDust(anchor.x, anchor.y, 'rgba(192, 132, 252, 0.92)', 12);
         }
       });
+
+      // Update 15s Heal fill gauge (low -> full)
+      const healFillEl = document.getElementById('heal-fill-bar');
+      setInterval(() => {
+        if (!healFillEl) return;
+        const rem = Math.max(0, skillCd.healReadyAt - nowSec());
+        const pct = Math.round((1 - (rem / HEAL_COOLDOWN)) * 100);
+        healFillEl.style.height = Math.max(0, Math.min(100, pct)) + '%';
+        if (debuffBtn) debuffBtn.style.opacity = rem > 0 ? '0.82' : '1';
+      }, 100);
     })();
   </script>
 </body>
