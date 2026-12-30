@@ -566,8 +566,8 @@
     spriteImg.src = './bayu-sprite.png';
 
     const config = {
-      heroScale: 0.15,
-      camZoom: 1.95,
+      heroScale: 0.105,
+      camZoom: 1.15,
       walkFps: 7,
       runFps: 12,
       flipSprite: false,
@@ -580,32 +580,37 @@
       const { w: vw, h: vh } = getViewportSize();
       const aspect = vw / Math.max(1, vh);
       if (aspect < 1.35) {
-        config.camZoom = 1.95;
-        config.heroScale = 0.12;
+        config.camZoom = 1.25;
+        config.heroScale = 0.085;
       } else if (aspect < 1.75) {
-        config.camZoom = 1.65;
-        config.heroScale = 0.18;
+        config.camZoom = 1.15;
+        config.heroScale = 0.105;
       } else {
-        config.camZoom = 1.45;
-        config.heroScale = 0.23;
+        config.camZoom = 1.05;
+        config.heroScale = 0.125;
       }
     }
 
-    // Navmesh ketat (anti-air)
+    // Navmesh mengikuti garis merah (plaza tengah + tangga kiri/kanan + jalur ke bawah)
     const WALK_POLYS = [
+      // Plaza tengah melingkar di sekitar air mancur
       [
-        { x: 0.34, y: 0.42 }, { x: 0.46, y: 0.39 }, { x: 0.54, y: 0.39 }, { x: 0.66, y: 0.42 },
-        { x: 0.78, y: 0.47 }, { x: 0.85, y: 0.56 }, { x: 0.84, y: 0.65 }, { x: 0.72, y: 0.73 },
-        { x: 0.58, y: 0.76 }, { x: 0.42, y: 0.76 }, { x: 0.28, y: 0.73 }, { x: 0.16, y: 0.65 },
-        { x: 0.15, y: 0.56 }, { x: 0.22, y: 0.47 }
+        { x: 0.25, y: 0.35 }, { x: 0.38, y: 0.44 }, { x: 0.50, y: 0.41 }, { x: 0.62, y: 0.44 },
+        { x: 0.75, y: 0.35 }, { x: 0.76, y: 0.43 }, { x: 0.70, y: 0.48 }, { x: 0.81, y: 0.58 },
+        { x: 0.87, y: 0.60 }, { x: 0.82, y: 0.70 }, { x: 0.74, y: 0.68 }, { x: 0.66, y: 0.77 },
+        { x: 0.56, y: 0.81 }, { x: 0.44, y: 0.81 }, { x: 0.34, y: 0.77 }, { x: 0.26, y: 0.68 },
+        { x: 0.18, y: 0.70 }, { x: 0.13, y: 0.60 }, { x: 0.19, y: 0.58 }, { x: 0.30, y: 0.48 },
+        { x: 0.24, y: 0.43 }
       ],
-      [ { x: 0.39, y: 0.42 }, { x: 0.43, y: 0.35 }, { x: 0.57, y: 0.35 }, { x: 0.61, y: 0.42 } ],
-      [ { x: 0.21, y: 0.67 }, { x: 0.36, y: 0.72 }, { x: 0.22, y: 0.96 }, { x: 0.06, y: 0.90 } ],
-      [ { x: 0.64, y: 0.72 }, { x: 0.79, y: 0.67 }, { x: 0.94, y: 0.90 }, { x: 0.78, y: 0.96 } ],
-      [ { x: 0.10, y: 0.52 }, { x: 0.20, y: 0.47 }, { x: 0.22, y: 0.64 }, { x: 0.11, y: 0.60 } ],
-      [ { x: 0.80, y: 0.47 }, { x: 0.90, y: 0.52 }, { x: 0.89, y: 0.60 }, { x: 0.78, y: 0.64 } ]
+      // Jalur bawah kiri (tangga & jembatan kiri)
+      [ { x: 0.00, y: 0.65 }, { x: 0.14, y: 0.60 }, { x: 0.28, y: 0.71 }, { x: 0.10, y: 1.00 }, { x: 0.00, y: 1.00 } ],
+      [ { x: 0.10, y: 1.00 }, { x: 0.26, y: 0.69 }, { x: 0.37, y: 0.77 }, { x: 0.12, y: 1.00 } ],
+      // Jalur bawah kanan (tangga & jembatan kanan)
+      [ { x: 1.00, y: 0.65 }, { x: 0.86, y: 0.60 }, { x: 0.72, y: 0.71 }, { x: 0.90, y: 1.00 }, { x: 1.00, y: 1.00 } ],
+      [ { x: 0.90, y: 1.00 }, { x: 0.74, y: 0.69 }, { x: 0.63, y: 0.77 }, { x: 0.88, y: 1.00 } ]
     ];
-    const FOUNTAIN = { cx: 0.50, cy: 0.575, rx: 0.072, ry: 0.052 };
+    // Lingkaran tengah air mancur (dilarang diinjak sesuai garis merah dalam)
+    const FOUNTAIN = { cx: 0.50, cy: 0.595, rx: 0.168, ry: 0.138 };
     const WATER_ZONES = [
       [ { x: 0.26, y: 0.78 }, { x: 0.74, y: 0.78 }, { x: 0.78, y: 0.99 }, { x: 0.22, y: 0.99 } ],
       [ { x: 0.00, y: 0.66 }, { x: 0.15, y: 0.72 }, { x: 0.05, y: 0.98 }, { x: 0.00, y: 0.98 } ],
@@ -1327,9 +1332,7 @@
 
       drawHero();
       drawSlashes();
-      ctx.restore();
-
-
+      try {
       // --- Monster AI & Combat (4x3 spritesheet: row 0=idle, row 1=walk, row 2=attack) ---
       if (!window.__monsters) {
         const mImg = new Image();
@@ -1418,8 +1421,9 @@
           } else {
             m.state = 'chase';
             const spd = 115;
-            m.x = clamp(m.x + (dx / Math.max(1, dist)) * spd * dt, 80, WORLD_W - 80);
-            m.y = clamp(m.y + (dy / Math.max(1, dist)) * spd * 0.72 * dt, 220, WORLD_H - 60);
+            const nxm = clamp(m.x + (dx / Math.max(1, dist)) * spd * dt, 40, WORLD_W - 40);
+            const nym = clamp(m.y + (dy / Math.max(1, dist)) * spd * 0.72 * dt, 220, WORLD_H - 20);
+            if (typeof isWalkable !== 'function' || isWalkable(nxm, nym)) { m.x = nxm; m.y = nym; }
           }
         } else {
           // Diam & patrol pelan di sekitar home
@@ -1461,7 +1465,7 @@
         if (mLoaded && mImg && mImg.naturalWidth > 0) {
           const cw = mImg.naturalWidth / 4;
           const ch = mImg.naturalHeight / 3;
-          const drawH = 112;
+          const drawH = 74;
           const drawW = drawH * (cw / ch);
           ctx.save();
           if (m.facing < 0) ctx.scale(-1, 1);
@@ -1486,11 +1490,16 @@
         // HP Bar monster
         const bw = 58, bh = 7;
         ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-        ctx.fillRect(-bw / 2, -116, bw, bh);
+        ctx.fillRect(-bw / 2, -80, bw, bh);
         ctx.fillStyle = m.aggroTimer > 0 ? '#f43f5e' : '#22c55e';
-        ctx.fillRect(-bw / 2 + 1, -115, (bw - 2) * (m.hp / m.maxHp), bh - 2);
+        ctx.fillRect(-bw / 2 + 1, -79, (bw - 2) * (m.hp / m.maxHp), bh - 2);
         ctx.restore();
       }
+
+
+      } catch (mErr) { console.error('Monster loop err:', mErr); }
+      ctx.restore();
+
 
       drawMinimap();
       requestAnimationFrame(loop);
