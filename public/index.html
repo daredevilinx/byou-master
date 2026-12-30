@@ -400,6 +400,34 @@
     .drawer-row input[type="file"] { width: 100%; font-size: 11px; color: #e2e8f0; }
     .drawer-check { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #e2e8f0; }
     .small-hint { font-size: 10px; color: #94a3b8; line-height: 1.4; margin-top: 6px; }
+  
+    .action-btn, .moba-skill-mini, .hud-btn, #btn-fs-float {
+      background: rgba(248, 250, 252, 0.22) !important;
+      backdrop-filter: blur(10px) saturate(135%) !important;
+      -webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.58) !important;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+      color: #f8fafc !important;
+    }
+    #btn-attack {
+      background: linear-gradient(145deg, rgba(254, 243, 199, 0.42), rgba(251, 191, 36, 0.26)) !important;
+      border-color: rgba(254, 240, 138, 0.85) !important;
+    }
+    #btn-dash {
+      background: linear-gradient(145deg, rgba(224, 242, 254, 0.38), rgba(167, 139, 250, 0.24)) !important;
+      border-color: rgba(224, 231, 255, 0.82) !important;
+    }
+    #btn-run { background: rgba(240, 249, 255, 0.24) !important; }
+    #btn-jump { background: rgba(248, 250, 252, 0.22) !important; }
+    #btn-skill-blink { background: rgba(186, 230, 253, 0.26) !important; }
+    #btn-skill-debuff { background: rgba(220, 252, 231, 0.24) !important; }
+    #btn-skill-burst { background: rgba(254, 249, 195, 0.26) !important; }
+    .skill-fill { background: linear-gradient(to top, rgba(52, 211, 153, 0.48), rgba(167, 243, 208, 0.18)) !important; }
+    .action-btn.pressed, .moba-skill-mini:active, .moba-skill-mini.pressed {
+      transform: scale(0.94) !important;
+      background: rgba(255, 255, 255, 0.42) !important;
+    }
+
   </style>
 </head>
 <body>
@@ -591,29 +619,29 @@
       }
     }
 
-    // Navmesh mengikuti GARIS BIRU (ring tengah + cabang atas/bawah + jalur kiri/kanan, anti-mentok)
+    // Navmesh ketat mengikuti GARIS BIRU + blokir air mancur, sungai bawah, dan pagar jembatan
     const BLUE_PATH_SEGMENTS = [
-      // Cabang atas kiri & kanan ke ring
-      [0.24, 0.35, 0.36, 0.45],
-      [0.76, 0.35, 0.64, 0.45],
-      // Cabang tangga kiri (atas ke bawah)
+      [0.24, 0.36, 0.36, 0.45],
+      [0.76, 0.36, 0.64, 0.45],
       [0.36, 0.45, 0.25, 0.56],
-      [0.25, 0.56, 0.02, 0.74],
-      // Cabang bawah kiri
-      [0.34, 0.72, 0.02, 0.96],
-      // Cabang tangga kanan (atas ke bawah)
+      [0.25, 0.56, 0.04, 0.72],
+      [0.34, 0.70, 0.04, 0.90],
       [0.64, 0.45, 0.76, 0.56],
-      [0.76, 0.56, 0.97, 0.76],
-      // Cabang bawah kanan
-      [0.66, 0.72, 0.92, 0.96],
-      // Jembatan tengah bawah (nyambung mulus ke ring)
-      [0.54, 0.75, 0.87, 0.96],
-      [0.46, 0.75, 0.13, 0.96]
+      [0.76, 0.56, 0.96, 0.73],
+      [0.66, 0.70, 0.90, 0.90],
+      [0.56, 0.73, 0.84, 0.90]
     ];
-    const BLUE_RING = { cx: 0.50, cy: 0.59, rx: 0.225, ry: 0.175 };
-    const BLUE_CORRIDOR_HALF_W = 0.088; // koridor lebih lega agar persimpangan & tikungan tidak mentok
-    const FOUNTAIN = { cx: 0.50, cy: 0.59, rx: 0.122, ry: 0.095 };
-    const WATER_ZONES = [];
+    const BLUE_RING = { cx: 0.50, cy: 0.585, rx: 0.215, ry: 0.165 };
+    const BLUE_CORRIDOR_HALF_W = 0.056;
+    const FOUNTAIN = { cx: 0.50, cy: 0.585, rx: 0.142, ry: 0.112 };
+    const FORBIDDEN_RECTS = [
+      { x0: 0.00, y0: 0.78, x1: 1.00, y1: 1.00 },
+      { x0: 0.86, y0: 0.55, x1: 1.00, y1: 0.82 },
+      { x0: 0.00, y0: 0.00, x1: 1.00, y1: 0.33 }
+    ];
+    const WATER_ZONES = [
+      [ { x: 0.24, y: 0.77 }, { x: 0.76, y: 0.77 }, { x: 0.82, y: 1.00 }, { x: 0.18, y: 1.00 } ]
+    ];
     const WALK_POLYS = BLUE_PATH_SEGMENTS.map(s => [
       { x: s[0], y: s[1] }, { x: s[2], y: s[3] }
     ]);
@@ -628,7 +656,6 @@
     }
 
     function distToBlueRing(nx, ny) {
-      // Sampling 64 titik elips agar jarak di sudut atas/bawah tidak terdistorsi
       let minD = Infinity;
       for (let i = 0; i < 64; i++) {
         const a = (i / 64) * Math.PI * 2;
@@ -640,13 +667,23 @@
       return minD;
     }
 
-    function isOnBluePath(x, y) {
+    function isForbiddenZone(x, y) {
       const nx = x / WORLD_W, ny = y / WORLD_H;
-      // Tolak masuk ke dalam air mancur tengah
       const fdx = (nx - FOUNTAIN.cx) / FOUNTAIN.rx;
       const fdy = (ny - FOUNTAIN.cy) / FOUNTAIN.ry;
-      if (fdx * fdx + fdy * fdy < 0.85) return false;
+      if (fdx * fdx + fdy * fdy <= 1.05) return true;
+      for (const r of FORBIDDEN_RECTS) {
+        if (nx >= r.x0 && nx <= r.x1 && ny >= r.y0 && ny <= r.y1) return true;
+      }
+      for (const wz of WATER_ZONES) {
+        if (pointInPoly(x, y, wz)) return true;
+      }
+      return false;
+    }
 
+    function isOnBluePath(x, y) {
+      if (isForbiddenZone(x, y)) return false;
+      const nx = x / WORLD_W, ny = y / WORLD_H;
       if (distToBlueRing(nx, ny) <= BLUE_CORRIDOR_HALF_W) return true;
       for (const s of BLUE_PATH_SEGMENTS) {
         if (distToSegment(nx, ny, s[0], s[1], s[2], s[3]) <= BLUE_CORRIDOR_HALF_W) return true;
@@ -656,12 +693,13 @@
 
     function snapToBluePath(x, y) {
       if (isOnBluePath(x, y)) return { x, y };
-      let bestX = x, bestY = y, bestD = Infinity;
+      let bestX = WORLD_W * 0.34, bestY = WORLD_H * 0.50, bestD = Infinity;
       const steps = 72;
       for (let i = 0; i < steps; i++) {
         const a = (i / steps) * Math.PI * 2;
         const px = (BLUE_RING.cx + Math.cos(a) * BLUE_RING.rx) * WORLD_W;
         const py = (BLUE_RING.cy + Math.sin(a) * BLUE_RING.ry) * WORLD_H;
+        if (isForbiddenZone(px, py)) continue;
         const d = Math.hypot(x - px, y - py);
         if (d < bestD) { bestD = d; bestX = px; bestY = py; }
       }
@@ -669,6 +707,7 @@
         for (let t = 0; t <= 1; t += 0.1) {
           const px = (s[0] + (s[2] - s[0]) * t) * WORLD_W;
           const py = (s[1] + (s[3] - s[1]) * t) * WORLD_H;
+          if (isForbiddenZone(px, py)) continue;
           const d = Math.hypot(x - px, y - py);
           if (d < bestD) { bestD = d; bestX = px; bestY = py; }
         }
@@ -866,55 +905,61 @@
 
     function triggerAttack() {
       if (player.attackCooldown > 0) return;
-      const isSecondHit = player.combo === 1;
-      player.hand = isSecondHit ? 'right' : 'left';
+      const isThrust = player.combo === 1;
+      player.hand = isThrust ? 'right' : 'left';
       player.state = 'attack';
-      player.attackDuration = isSecondHit ? 0.36 : 0.24;
+      player.attackDuration = isThrust ? 0.38 : 0.24;
       player.attackTime = player.attackDuration;
-      player.attackCooldown = isSecondHit ? 0.34 : 0.18;
-      player.comboWindow = 1.1;
+      player.attackCooldown = isThrust ? 0.34 : 0.18;
+      player.comboWindow = 1.25;
 
       const dir = player.facing;
-      const lunge = isSecondHit ? 28 : 13;
-      const nx = (typeof clamp === 'function' ? clamp : (v, a, b) => Math.max(a, Math.min(b, v)))(player.x + dir * lunge, 40, WORLD_W - 40);
+      const lunge = isThrust ? 34 : 14;
+      const nx = clamp(player.x + dir * lunge, 24, WORLD_W - 24);
       if (isWalkable(nx, player.y)) player.x = nx;
 
-      // Efek tebasan: Hit 1 (tangan kiri) fokus depan, Hit 2 (tangan kanan) sapuan area luas
-      slashes.push({
-        x: player.x + dir * (isSecondHit ? 36 : 24),
-        y: player.y - 24,
-        radius: isSecondHit ? 88 : 46,
-        startAngle: isSecondHit ? -1.25 : -0.65,
-        endAngle: isSecondHit ? 1.25 : 0.55,
-        life: isSecondHit ? 0.30 : 0.18,
-        maxLife: isSecondHit ? 0.30 : 0.18,
-        color: isSecondHit ? '#fde047' : '#38bdf8',
-        isArea: isSecondHit,
-        hand: player.hand,
-        facing: dir
-      });
-
-      if (isSecondHit) {
-        // Area shockwave ring di tangan kanan
-        particles.push({
+      if (!isThrust) {
+        slashes.push({
           x: player.x + dir * 24,
-          y: player.y - 10,
+          y: player.y - 24,
+          radius: 46,
+          startAngle: -0.75,
+          endAngle: 0.55,
+          life: 0.18,
+          maxLife: 0.18,
+          color: '#7dd3fc',
+          isArea: false,
+          facing: dir
+        });
+        spawnDust(player.x + dir * 18, player.y, 'rgba(186, 230, 253, 0.85)', 5);
+      } else {
+        slashes.push({
+          x: player.x + dir * 42,
+          y: player.y - 22,
+          radius: 86,
+          startAngle: -0.32,
+          endAngle: 0.32,
+          life: 0.28,
+          maxLife: 0.28,
+          color: '#fef08a',
+          isArea: true,
+          facing: dir
+        });
+        particles.push({
+          x: player.x + dir * 34,
+          y: player.y - 12,
           vx: 0, vy: 0,
           radius: 10,
-          maxRadius: 84,
-          life: 0.32,
-          maxLife: 0.32,
+          maxRadius: 96,
+          life: 0.34,
+          maxLife: 0.34,
           type: 'ring',
-          color: 'rgba(250, 204, 21, 0.85)'
+          color: 'rgba(253, 224, 71, 0.92)'
         });
-        spawnDust(player.x + dir * 26, player.y, 'rgba(254, 240, 138, 0.85)', 8);
-      } else {
-        spawnDust(player.x + dir * 18, player.y, 'rgba(125, 211, 252, 0.75)', 4);
+        spawnDust(player.x + dir * 32, player.y, 'rgba(254, 240, 138, 0.9)', 9);
       }
 
-      // Gilir ke hit berikutnya (0 = kiri, 1 = kanan)
-      player.combo = isSecondHit ? 0 : 1;
-
+      player.combo = isThrust ? 0 : 1;
     }
     function nudgeMobileViewport() {
       try { window.scrollTo(0, 1); } catch (_) {}
@@ -1217,7 +1262,7 @@
     }
 
     function moveWithClamp(dx, dy) {
-      const steps = 6;
+      const steps = 8;
       const sx = dx / steps;
       const sy = dy / steps;
       for (let i = 0; i < steps; i++) {
@@ -1230,15 +1275,7 @@
         } else if (isWalkable(player.x, ty)) {
           player.y = ty;
         } else {
-          // Slide halus ke titik terdekat pada jalur biru agar tidak nyangkut/mentok
-          const sn = snapToBluePath(tx, ty);
-          const mix = 0.22;
-          const nextX = player.x + (sn.x - player.x) * mix;
-          const nextY = player.y + (sn.y - player.y) * mix;
-          if (isWalkable(nextX, nextY)) {
-            player.x = nextX;
-            player.y = nextY;
-          }
+          break;
         }
       }
     }
@@ -1546,7 +1583,7 @@
         if (mLoaded && mImg && mImg.naturalWidth > 0) {
           const cw = mImg.naturalWidth / 4;
           const ch = mImg.naturalHeight / 3;
-          const drawH = 50;
+          const drawH = 34;
           const drawW = drawH * (cw / ch);
           ctx.save();
           if (m.facing < 0) ctx.scale(-1, 1);
@@ -1571,9 +1608,9 @@
         // HP Bar monster
         const bw = 58, bh = 7;
         ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-        ctx.fillRect(-bw / 2, -58, bw, bh);
+        ctx.fillRect(-bw / 2, -43, bw, bh);
         ctx.fillStyle = m.aggroTimer > 0 ? '#f43f5e' : '#22c55e';
-        ctx.fillRect(-bw / 2 + 1, -57, (bw - 2) * (m.hp / m.maxHp), bh - 2);
+        ctx.fillRect(-bw / 2 + 1, -42, (bw - 2) * (m.hp / m.maxHp), bh - 2);
         ctx.restore();
       }
 
@@ -1660,54 +1697,72 @@
 
       function triggerUltimate() {
         if (typeof player === 'undefined') return;
+        const dir = player.facing || 1;
         player.state = 'attack';
-        player.vz = Math.max(player.vz || 0, 380);
-        player.z = Math.max(player.z || 0, 14);
-        player.attackDuration = 0.55;
-        player.attackTime = 0.55;
+        player.vz = Math.max(player.vz || 0, 320);
+        player.z = Math.max(player.z || 0, 12);
+        player.attackDuration = 0.62;
+        player.attackTime = 0.62;
         player.attackCooldown = 0.45;
         player.combo = 0;
 
-        // 360° dual-slash + shockwave + ghost afterimages
-        const dirs = [-1, 1];
-        dirs.forEach((d, idx) => {
+        if (typeof slashes !== 'undefined') {
+          slashes.push(
+            { x: player.x + dir * 24, y: player.y - 24, radius: 56, startAngle: -0.9, endAngle: 0.6, life: 0.24, maxLife: 0.24, color: '#7dd3fc', isArea: false, facing: dir },
+            { x: player.x + dir * 48, y: player.y - 22, radius: 112, startAngle: -0.45, endAngle: 0.45, life: 0.38, maxLife: 0.38, color: '#fde047', isArea: true, facing: dir }
+          );
+        }
+
+        const ms = window.__monsters || [];
+        const daggerCount = 9;
+        for (let i = 0; i < daggerCount; i++) {
+          const spread = ((i / (daggerCount - 1)) - 0.5) * 1.1;
+          const baseAngle = dir > 0 ? 0 : Math.PI;
+          const ang = baseAngle + spread;
+          const tx = player.x + Math.cos(ang) * 140;
+          const ty = player.y + Math.sin(ang) * 95;
+          if (typeof particles !== 'undefined') {
+            particles.push({
+              x: player.x + Math.cos(ang) * 26,
+              y: player.y - 20 + Math.sin(ang) * 14,
+              vx: Math.cos(ang) * 420,
+              vy: Math.sin(ang) * 320,
+              radius: 5,
+              maxRadius: 14,
+              life: 0.32,
+              maxLife: 0.32,
+              type: 'ring',
+              color: 'rgba(224, 242, 254, 0.95)'
+            });
+          }
           if (typeof slashes !== 'undefined') {
             slashes.push({
-              x: player.x + d * 34,
-              y: player.y - 26,
-              radius: 108,
-              startAngle: -1.5,
-              endAngle: 1.5,
-              life: 0.36 + idx * 0.06,
-              maxLife: 0.42,
-              color: idx === 0 ? '#facc15' : '#c084fc',
-              isArea: true,
-              facing: d
+              x: tx, y: ty - 14, radius: 34,
+              startAngle: ang - 0.25, endAngle: ang + 0.25,
+              life: 0.26, maxLife: 0.26,
+              color: '#bae6fd', isArea: true, facing: dir
             });
           }
-          if (typeof ghosts !== 'undefined') {
-            ghosts.push({
-              x: player.x - d * 24,
-              y: player.y,
-              z: (player.z || 0) + 18,
-              facing: d,
-              scale: 1.05,
-              alpha: 0.85,
-              col: 1,
-              row: 1
-            });
+        }
+
+        for (const m of ms) {
+          if (m.hp <= 0) continue;
+          if (Math.hypot(m.x - player.x, m.y - player.y) <= 220) {
+            m.hp = Math.max(0, m.hp - 65);
+            m.hitFlash = 0.36;
+            m.aggroTimer = 7.0;
+            m.state = 'chase';
           }
-        });
+        }
+
         if (typeof particles !== 'undefined') {
           particles.push({
-            x: player.x, y: player.y - 12, vx: 0, vy: 0,
-            radius: 14, maxRadius: 132, life: 0.45, maxLife: 0.45,
+            x: player.x + dir * 24, y: player.y - 10, vx: 0, vy: 0,
+            radius: 14, maxRadius: 148, life: 0.48, maxLife: 0.48,
             type: 'ring', color: 'rgba(250, 204, 21, 0.95)'
           });
         }
-        if (typeof spawnDust === 'function') {
-          spawnDust(player.x, player.y, 'rgba(253, 224, 71, 0.9)', 14);
-        }
+        if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(224, 242, 254, 0.92)', 16);
       }
       window.triggerUltimate = triggerUltimate;
 
@@ -1756,23 +1811,10 @@
         if (t < skillCd.recall) return;
         skillCd.recall = t + 3.0;
         if (typeof player !== 'undefined') {
-          const rawAnchor = window.zoneAnchor || { x: WORLD_W * 0.50, y: WORLD_H * (BLUE_RING.cy + BLUE_RING.ry + 0.01) };
-          const ringExit = {
-            x: BLUE_RING.cx * WORLD_W,
-            y: (BLUE_RING.cy + BLUE_RING.ry + 0.012) * WORLD_H
-          };
-          const anchor = (typeof snapToBluePath === 'function')
-            ? snapToBluePath(rawAnchor.x, rawAnchor.y)
-            : ringExit;
-          // Pastikan tidak jatuh di dalam lingkaran air mancur
-          const finalAnchor = (typeof isWalkable === 'function' && isWalkable(anchor.x, anchor.y))
-            ? anchor
-            : ringExit;
+          const anchor = window.zoneAnchor || { x: 800, y: 540 };
           if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(56, 189, 248, 0.85)', 10);
-          player.dashTime = 0;
-          player.attackTime = 0;
-          player.x = finalAnchor.x;
-          player.y = finalAnchor.y;
+          player.x = anchor.x;
+          player.y = anchor.y;
           player.z = 22;
           player.vz = 0;
           if (typeof particles !== 'undefined') {
