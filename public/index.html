@@ -1189,6 +1189,18 @@
       }
     }
 
+    function drawProceduralHero(x, y, scale = 1, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.roundRect(-14, -52, 28, 36, 8); ctx.fill();
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.arc(0, -64, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     function drawHero() {
       for (const gh of ghosts) {
         if (spriteLoaded) {
@@ -1430,9 +1442,68 @@
         ctx.restore();
       }
       drawHero();
+      // Render Ultimate falling dagger volley (4-frame horizontal sprite sheet)
+      if (window.__ultVolleys && window.__ultVolleys.length > 0) {
+        const uImg = window.__ultDaggerImg;
+        const uOk = window.__ultDaggerLoaded && uImg && uImg.naturalWidth > 0;
+        for (let i = window.__ultVolleys.length - 1; i >= 0; i--) {
+          const v = window.__ultVolleys[i];
+          v.progress += dt / v.duration;
+          const t = Math.min(1, v.progress);
+          const ease = t * t; // makin cepat meluncur ke bawah
+          const curX = v.x + (v.targetX - v.x) * ease;
+          const curY = (v.targetY - 260) + 260 * ease;
+          const frame = Math.min(3, Math.floor(t * 4));
+
+          ctx.save();
+          ctx.translate(curX, curY);
+          if (v.facing < 0) ctx.scale(-1, 1);
+          if (uOk) {
+            const cw = uImg.naturalWidth / 4;
+            const ch = uImg.naturalHeight;
+            const dh = 220;
+            const dw = dh * (cw / ch);
+            ctx.drawImage(uImg, frame * cw, 0, cw, ch, -dw / 2, -dh + 24, dw, dh);
+          }
+          ctx.restore();
+
+          // Saat mengenai monster di bawah
+          if (t >= 0.85 && !v.hit) {
+            v.hit = true;
+            const ms = window.__monsters || [];
+            for (const m of ms) {
+              if (m.hp <= 0) continue;
+              if (Math.hypot(m.x - v.targetX, m.y - v.targetY) <= 135) {
+                m.hp = Math.max(0, m.hp - 70);
+                m.hitFlash = 0.4;
+                m.aggroTimer = 7.0;
+                m.state = 'chase';
+              }
+            }
+            if (typeof particles !== 'undefined') {
+              particles.push({
+                x: v.targetX, y: v.targetY - 8, vx: 0, vy: 0,
+                radius: 14, maxRadius: 120, life: 0.45, maxLife: 0.45,
+                type: 'ring', color: 'rgba(250, 204, 21, 0.95)'
+              });
+            }
+            if (typeof spawnDust === 'function') spawnDust(v.targetX, v.targetY, 'rgba(254, 240, 138, 0.92)', 16);
+          }
+
+          if (v.progress >= 1.15) window.__ultVolleys.splice(i, 1);
+        }
+      }
       drawSlashes();
       try {
       // --- Monster AI & Combat (4x3 spritesheet: row 0=idle, row 1=walk, row 2=attack) ---
+      if (!window.__ultDaggerImg) {
+        const uImg = new Image();
+        uImg.src = './ult-daggers.png';
+        window.__ultDaggerImg = uImg;
+        window.__ultDaggerLoaded = false;
+        uImg.onload = () => { window.__ultDaggerLoaded = true; };
+      }
+      if (!window.__ultVolleys) window.__ultVolleys = [];
       if (!window.__monsters) {
         const mImg = new Image();
         mImg.src = './monster-sprite.png';
@@ -1680,70 +1751,45 @@
         if (typeof player === 'undefined') return;
         const dir = player.facing || 1;
         player.state = 'attack';
-        player.vz = Math.max(player.vz || 0, 320);
-        player.z = Math.max(player.z || 0, 12);
-        player.attackDuration = 0.62;
-        player.attackTime = 0.62;
-        player.attackCooldown = 0.45;
+        player.vz = Math.max(player.vz || 0, 260);
+        player.z = Math.max(player.z || 0, 10);
+        player.attackDuration = 0.65;
+        player.attackTime = 0.65;
+        player.attackCooldown = 0.5;
         player.combo = 0;
 
-        if (typeof slashes !== 'undefined') {
-          slashes.push(
-            { x: player.x + dir * 24, y: player.y - 24, radius: 56, startAngle: -0.9, endAngle: 0.6, life: 0.24, maxLife: 0.24, color: '#7dd3fc', isArea: false, facing: dir },
-            { x: player.x + dir * 48, y: player.y - 22, radius: 112, startAngle: -0.45, endAngle: 0.45, life: 0.38, maxLife: 0.38, color: '#fde047', isArea: true, facing: dir }
-          );
-        }
-
+        // Tentukan target monster terdekat; kalau tidak ada, depan hero
         const ms = window.__monsters || [];
-        const daggerCount = 9;
-        for (let i = 0; i < daggerCount; i++) {
-          const spread = ((i / (daggerCount - 1)) - 0.5) * 1.1;
-          const baseAngle = dir > 0 ? 0 : Math.PI;
-          const ang = baseAngle + spread;
-          const tx = player.x + Math.cos(ang) * 140;
-          const ty = player.y + Math.sin(ang) * 95;
-          if (typeof particles !== 'undefined') {
-            particles.push({
-              x: player.x + Math.cos(ang) * 26,
-              y: player.y - 20 + Math.sin(ang) * 14,
-              vx: Math.cos(ang) * 420,
-              vy: Math.sin(ang) * 320,
-              radius: 5,
-              maxRadius: 14,
-              life: 0.32,
-              maxLife: 0.32,
-              type: 'ring',
-              color: 'rgba(224, 242, 254, 0.95)'
-            });
-          }
-          if (typeof slashes !== 'undefined') {
-            slashes.push({
-              x: tx, y: ty - 14, radius: 34,
-              startAngle: ang - 0.25, endAngle: ang + 0.25,
-              life: 0.26, maxLife: 0.26,
-              color: '#bae6fd', isArea: true, facing: dir
-            });
-          }
-        }
-
+        let targetX = player.x + dir * 130;
+        let targetY = player.y;
+        let bestD = Infinity;
         for (const m of ms) {
           if (m.hp <= 0) continue;
-          if (Math.hypot(m.x - player.x, m.y - player.y) <= 220) {
-            m.hp = Math.max(0, m.hp - 65);
-            m.hitFlash = 0.36;
-            m.aggroTimer = 7.0;
-            m.state = 'chase';
-          }
+          const d = Math.hypot(m.x - player.x, m.y - player.y);
+          if (d < bestD) { bestD = d; targetX = m.x; targetY = m.y; }
         }
 
-        if (typeof particles !== 'undefined') {
-          particles.push({
-            x: player.x + dir * 24, y: player.y - 10, vx: 0, vy: 0,
-            radius: 14, maxRadius: 148, life: 0.48, maxLife: 0.48,
-            type: 'ring', color: 'rgba(250, 204, 21, 0.95)'
-          });
+        // Munculkan hujan dagger dari atas menuju target monster
+        if (!window.__ultVolleys) window.__ultVolleys = [];
+        window.__ultVolleys.push({
+          x: targetX,
+          y: targetY - 260,
+          targetX: targetX,
+          targetY: targetY,
+          progress: 0,
+          duration: 0.62,
+          hit: false,
+          facing: dir
+        });
+
+        // Tetap tampilkan aura kombo awal di hero
+        if (typeof slashes !== 'undefined') {
+          slashes.push(
+            { hand: 'left', x: player.x + dir * 24, y: player.y - 24, radius: 52, life: 0.22, maxLife: 0.22, color: '#7dd3fc', isArea: false, facing: dir },
+            { hand: 'right', x: player.x + dir * 44, y: player.y - 22, radius: 98, life: 0.34, maxLife: 0.34, color: '#fef08a', isArea: true, facing: dir }
+          );
         }
-        if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(224, 242, 254, 0.92)', 16);
+        if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(224, 242, 254, 0.9)', 10);
       }
       window.triggerUltimate = triggerUltimate;
 
