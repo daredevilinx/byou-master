@@ -517,11 +517,11 @@
     bgImg.onload = () => { bgLoaded = true; };
     bgImg.src = './bg-plaza.jpg';
     bgImg.onerror = () => { bgLoaded = false; };
-    spriteImg.onerror = () => { spriteLoaded = false; };
 
     let spriteLoaded = false;
     const spriteImg = new Image();
     spriteImg.onload = () => { spriteLoaded = true; };
+    spriteImg.onerror = () => { spriteLoaded = false; };
     spriteImg.src = './bayu-sprite.png';
 
     const config = {
