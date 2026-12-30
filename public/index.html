@@ -591,31 +591,81 @@
       }
     }
 
-    // Navmesh mengikuti garis merah (plaza tengah + tangga kiri/kanan + jalur ke bawah)
-    const WALK_POLYS = [
-      // Plaza tengah melingkar di sekitar air mancur
-      [
-        { x: 0.25, y: 0.35 }, { x: 0.38, y: 0.44 }, { x: 0.50, y: 0.41 }, { x: 0.62, y: 0.44 },
-        { x: 0.75, y: 0.35 }, { x: 0.76, y: 0.43 }, { x: 0.70, y: 0.48 }, { x: 0.81, y: 0.58 },
-        { x: 0.87, y: 0.60 }, { x: 0.82, y: 0.70 }, { x: 0.74, y: 0.68 }, { x: 0.66, y: 0.77 },
-        { x: 0.56, y: 0.81 }, { x: 0.44, y: 0.81 }, { x: 0.34, y: 0.77 }, { x: 0.26, y: 0.68 },
-        { x: 0.18, y: 0.70 }, { x: 0.13, y: 0.60 }, { x: 0.19, y: 0.58 }, { x: 0.30, y: 0.48 },
-        { x: 0.24, y: 0.43 }
-      ],
-      // Jalur bawah kiri (tangga & jembatan kiri)
-      [ { x: 0.00, y: 0.65 }, { x: 0.14, y: 0.60 }, { x: 0.28, y: 0.71 }, { x: 0.10, y: 1.00 }, { x: 0.00, y: 1.00 } ],
-      [ { x: 0.10, y: 1.00 }, { x: 0.26, y: 0.69 }, { x: 0.37, y: 0.77 }, { x: 0.12, y: 1.00 } ],
-      // Jalur bawah kanan (tangga & jembatan kanan)
-      [ { x: 1.00, y: 0.65 }, { x: 0.86, y: 0.60 }, { x: 0.72, y: 0.71 }, { x: 0.90, y: 1.00 }, { x: 1.00, y: 1.00 } ],
-      [ { x: 0.90, y: 1.00 }, { x: 0.74, y: 0.69 }, { x: 0.63, y: 0.77 }, { x: 0.88, y: 1.00 } ]
+    // Navmesh mengikuti GARIS BIRU (ring tengah + cabang atas/bawah + jalur kiri/kanan)
+    const BLUE_PATH_SEGMENTS = [
+      // Cabang atas kiri & kanan ke ring
+      [0.24, 0.35, 0.35, 0.45],
+      [0.76, 0.35, 0.65, 0.45],
+      // Cabang tangga kiri (atas ke bawah)
+      [0.35, 0.45, 0.25, 0.56],
+      [0.25, 0.56, 0.02, 0.74],
+      // Cabang bawah kiri
+      [0.33, 0.72, 0.02, 0.96],
+      // Cabang tangga kanan (atas ke bawah)
+      [0.65, 0.45, 0.76, 0.56],
+      [0.76, 0.56, 0.97, 0.76],
+      // Cabang bawah kanan
+      [0.67, 0.72, 0.92, 0.96],
+      // Jembatan tengah bawah
+      [0.58, 0.75, 0.87, 0.96]
     ];
-    // Lingkaran tengah air mancur (dilarang diinjak sesuai garis merah dalam)
-    const FOUNTAIN = { cx: 0.50, cy: 0.595, rx: 0.168, ry: 0.138 };
-    const WATER_ZONES = [
-      [ { x: 0.26, y: 0.78 }, { x: 0.74, y: 0.78 }, { x: 0.78, y: 0.99 }, { x: 0.22, y: 0.99 } ],
-      [ { x: 0.00, y: 0.66 }, { x: 0.15, y: 0.72 }, { x: 0.05, y: 0.98 }, { x: 0.00, y: 0.98 } ],
-      [ { x: 0.85, y: 0.72 }, { x: 1.00, y: 0.66 }, { x: 1.00, y: 0.98 }, { x: 0.95, y: 0.98 } ]
-    ];
+    const BLUE_RING = { cx: 0.50, cy: 0.59, rx: 0.225, ry: 0.175 };
+    const BLUE_CORRIDOR_HALF_W = 0.052; // lebar jalur biru ternormalisasi
+    const FOUNTAIN = { cx: 0.50, cy: 0.59, rx: 0.145, ry: 0.115 };
+    const WATER_ZONES = [];
+
+    function distToSegment(px, py, x1, y1, x2, y2) {
+      const vx = x2 - x1, vy = y2 - y1;
+      const lenSq = vx * vx + vy * vy;
+      let t = lenSq > 0 ? ((px - x1) * vx + (py - y1) * vy) / lenSq : 0;
+      t = Math.max(0, Math.min(1, t));
+      const cx = x1 + t * vx, cy = y1 + t * vy;
+      return Math.hypot(px - cx, py - cy);
+    }
+
+    function distToBlueRing(nx, ny) {
+      const dx = (nx - BLUE_RING.cx) / BLUE_RING.rx;
+      const dy = (ny - BLUE_RING.cy) / BLUE_RING.ry;
+      const r = Math.hypot(dx, dy);
+      const avgRad = (BLUE_RING.rx + BLUE_RING.ry) * 0.5;
+      return Math.abs(r - 1.0) * avgRad;
+    }
+
+    function isOnBluePath(x, y) {
+      const nx = x / WORLD_W, ny = y / WORLD_H;
+      // Tolak masuk ke dalam air mancur tengah
+      const fdx = (nx - FOUNTAIN.cx) / FOUNTAIN.rx;
+      const fdy = (ny - FOUNTAIN.cy) / FOUNTAIN.ry;
+      if (fdx * fdx + fdy * fdy < 0.92) return false;
+
+      if (distToBlueRing(nx, ny) <= BLUE_CORRIDOR_HALF_W) return true;
+      for (const s of BLUE_PATH_SEGMENTS) {
+        if (distToSegment(nx, ny, s[0], s[1], s[2], s[3]) <= BLUE_CORRIDOR_HALF_W) return true;
+      }
+      return false;
+    }
+
+    function snapToBluePath(x, y) {
+      if (isOnBluePath(x, y)) return { x, y };
+      let bestX = x, bestY = y, bestD = Infinity;
+      const steps = 72;
+      for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        const px = (BLUE_RING.cx + Math.cos(a) * BLUE_RING.rx) * WORLD_W;
+        const py = (BLUE_RING.cy + Math.sin(a) * BLUE_RING.ry) * WORLD_H;
+        const d = Math.hypot(x - px, y - py);
+        if (d < bestD) { bestD = d; bestX = px; bestY = py; }
+      }
+      for (const s of BLUE_PATH_SEGMENTS) {
+        for (let t = 0; t <= 1; t += 0.1) {
+          const px = (s[0] + (s[2] - s[0]) * t) * WORLD_W;
+          const py = (s[1] + (s[3] - s[1]) * t) * WORLD_H;
+          const d = Math.hypot(x - px, y - py);
+          if (d < bestD) { bestD = d; bestX = px; bestY = py; }
+        }
+      }
+      return { x: bestX, y: bestY };
+    }
 
     function pointInPoly(px, py, poly) {
       let inside = false;
@@ -623,26 +673,20 @@
         const xi = poly[i].x * WORLD_W, yi = poly[i].y * WORLD_H;
         const xj = poly[j].x * WORLD_W, yj = poly[j].y * WORLD_H;
         const intersect = ((yi > py) !== (yj > py)) &&
-          (px < (xj - xi) * (py - yi) / (yj - yi + 1e-6) + xi);
+          (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-6) + xi);
         if (intersect) inside = !inside;
       }
       return inside;
     }
 
     function isWalkable(x, y) {
-      const fdx = (x / WORLD_W - FOUNTAIN.cx) / FOUNTAIN.rx;
-      const fdy = (y / WORLD_H - FOUNTAIN.cy) / FOUNTAIN.ry;
-      if (fdx * fdx + fdy * fdy <= 1.05) return false;
-      for (const wz of WATER_ZONES) {
-        if (pointInPoly(x, y, wz)) return false;
-      }
-      return WALK_POLYS.some(poly => pointInPoly(x, y, poly));
+      return isOnBluePath(x, y);
     }
 
     // Player & Combat State
     const player = {
-      x: WORLD_W * 0.35,
-      y: WORLD_H * 0.62,
+      x: WORLD_W * 0.34,
+      y: WORLD_H * 0.50,
       z: 0,
       vz: 0,
       facing: 1,
@@ -1341,11 +1385,11 @@
         window.__monsterImgLoaded = false;
         mImg.onload = () => { window.__monsterImgLoaded = true; }; mImg.onerror = () => { window.__monsterImgLoaded = false; };
 
-        const hx = (typeof player !== 'undefined' && player.x) ? player.x : 800;
-        const hy = (typeof player !== 'undefined' && player.y) ? player.y : 540;
+        const p1 = snapToBluePath(WORLD_W * 0.68, WORLD_H * 0.52);
+        const p2 = snapToBluePath(WORLD_W * 0.34, WORLD_H * 0.68);
         window.__monsters = [
-          { id: 'm1', x: hx + 140, y: hy + 10, homeX: hx + 140, homeY: hy + 10, hp: 100, maxHp: 100, state: 'idle', facing: -1, animTimer: 0, frame: 0, atkCooldown: 0, atkAnim: 0, aggroTimer: 0, hitFlash: 0, deadTimer: 0 },
-          { id: 'm2', x: hx - 140, y: hy + 20, homeX: hx - 140, homeY: hy + 20, hp: 100, maxHp: 100, state: 'idle', facing: 1,  animTimer: 0, frame: 0, atkCooldown: 0, atkAnim: 0, aggroTimer: 0, hitFlash: 0, deadTimer: 0 }
+          { id: 'm1', x: p1.x, y: p1.y, homeX: p1.x, homeY: p1.y, hp: 100, maxHp: 100, state: 'idle', facing: -1, animTimer: 0, frame: 0, atkCooldown: 0, atkAnim: 0, aggroTimer: 0, hitFlash: 0, deadTimer: 0 },
+          { id: 'm2', x: p2.x, y: p2.y, homeX: p2.x, homeY: p2.y, hp: 100, maxHp: 100, state: 'idle', facing: 1,  animTimer: 0, frame: 0, atkCooldown: 0, atkAnim: 0, aggroTimer: 0, hitFlash: 0, deadTimer: 0 }
         ];
       }
 
@@ -1387,8 +1431,8 @@
           m.aggroTimer = 6.5;
           m.state = 'chase';
           const kb = (dist > 1) ? (dx / dist) : (player.facing || 1);
-          const nx = clamp(m.x + kb * 26, 80, WORLD_W - 80);
-          if (typeof isWalkable === 'function' ? isWalkable(nx, m.y) : true) m.x = nx;
+          const snKb = snapToBluePath(clamp(m.x + kb * 26, 40, WORLD_W - 40), m.y);
+          m.x = snKb.x; m.y = snKb.y;
           if (typeof spawnDust === 'function') spawnDust(m.x, m.y, 'rgba(250, 204, 21, 0.9)', 6);
         }
 
@@ -1421,9 +1465,9 @@
           } else {
             m.state = 'chase';
             const spd = 115;
-            const nxm = clamp(m.x + (dx / Math.max(1, dist)) * spd * dt, 40, WORLD_W - 40);
-            const nym = clamp(m.y + (dy / Math.max(1, dist)) * spd * 0.72 * dt, 220, WORLD_H - 20);
-            if (typeof isWalkable !== 'function' || isWalkable(nxm, nym)) { m.x = nxm; m.y = nym; }
+            const nxm = clamp(m.x + (dx / Math.max(1, dist)) * spd * dt, 20, WORLD_W - 20);
+            const nym = clamp(m.y + (dy / Math.max(1, dist)) * spd * 0.72 * dt, 180, WORLD_H - 10);
+            if (isOnBluePath(nxm, nym)) { m.x = nxm; m.y = nym; } else { const sn = snapToBluePath(nxm, nym); m.x += (sn.x - m.x) * 0.25; m.y += (sn.y - m.y) * 0.25; }
           }
         } else {
           // Diam & patrol pelan di sekitar home
@@ -1459,13 +1503,13 @@
         // Shadow
         ctx.fillStyle = 'rgba(0,0,0,0.32)';
         ctx.beginPath();
-        ctx.ellipse(0, 6, 32, 11, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 4, 17, 6, 0, 0, Math.PI * 2);
         ctx.fill();
 
         if (mLoaded && mImg && mImg.naturalWidth > 0) {
           const cw = mImg.naturalWidth / 4;
           const ch = mImg.naturalHeight / 3;
-          const drawH = 74;
+          const drawH = 38;
           const drawW = drawH * (cw / ch);
           ctx.save();
           if (m.facing < 0) ctx.scale(-1, 1);
@@ -1490,9 +1534,9 @@
         // HP Bar monster
         const bw = 58, bh = 7;
         ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-        ctx.fillRect(-bw / 2, -80, bw, bh);
+        ctx.fillRect(-bw / 2, -46, bw, bh);
         ctx.fillStyle = m.aggroTimer > 0 ? '#f43f5e' : '#22c55e';
-        ctx.fillRect(-bw / 2 + 1, -79, (bw - 2) * (m.hp / m.maxHp), bh - 2);
+        ctx.fillRect(-bw / 2 + 1, -45, (bw - 2) * (m.hp / m.maxHp), bh - 2);
         ctx.restore();
       }
 
