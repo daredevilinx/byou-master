@@ -173,15 +173,95 @@
       transform: translate(0, 0);
     }
 
-    /* Controls: Radial Arc Action Cluster (High-Contrast Sci-Fi MOBA v5) */
+    /* Tombol Fullscreen mengambang di pojok kanan atas */
+    #btn-fs-float {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      z-index: 2147483647;
+      background: rgba(15, 23, 42, 0.78);
+      color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    #btn-fs-float.is-fs {
+      opacity: 0.55;
+    }
+
+    /* Controls: Radial Arc Action Cluster (MOBA + 2-Hit Combo Ring) */
     #action-zone {
       position: absolute;
       right: max(16px, env(safe-area-inset-right));
       bottom: max(14px, env(safe-area-inset-bottom));
-      width: 214px;
-      height: 214px;
+      width: 238px;
+      height: 224px;
       pointer-events: none;
       z-index: 25;
+    }
+    .moba-skill-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid rgba(226, 232, 240, 0.55);
+      background: radial-gradient(circle at 30% 28%, rgba(168, 85, 247, 0.34), rgba(15, 23, 42, 0.58));
+      color: #f8fafc;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      touch-action: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.14);
+      transition: transform 0.08s ease, border-color 0.12s ease;
+    }
+    .moba-skill-ring:active, .moba-skill-ring.pressed {
+      transform: scale(0.88);
+      border-color: #fde047;
+    }
+    #btn-skill-blink {
+      right: 108px;
+      bottom: 12px;
+      width: 54px;
+      height: 54px;
+      border-color: #c084fc;
+    }
+    #btn-skill-debuff {
+      right: 102px;
+      bottom: 84px;
+      width: 54px;
+      height: 54px;
+      border-color: #38bdf8;
+    }
+    #btn-skill-burst {
+      right: 22px;
+      bottom: 118px;
+      width: 58px;
+      height: 58px;
+      border-color: #facc15;
+      background: radial-gradient(circle at 30% 28%, rgba(234, 179, 8, 0.42), rgba(69, 26, 3, 0.65));
+    }
+    .combo-badge {
+      position: absolute;
+      right: 14px;
+      bottom: 102px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(250, 204, 21, 0.7);
+      color: #fde047;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      pointer-events: none;
+      letter-spacing: 0.4px;
     }
     .action-btn {
       position: absolute;
@@ -247,10 +327,10 @@
 
     /* Busur Melingkar: LOMPAT (Atas), DASH (Tengah), LARI (Kiri Bawah) */
     #btn-jump {
-      right: 16px;
-      bottom: 116px;
-      width: 62px;
-      height: 62px;
+      right: 172px;
+      bottom: 12px;
+      width: 50px;
+      height: 50px;
       background: radial-gradient(circle at 32% 28%, rgba(2, 132, 199, 0.26) 0%, rgba(15, 23, 42, 0.16) 85%);
       border-color: #38bdf8;
       box-shadow: 0 0 14px rgba(56, 189, 248, 0.45), inset 0 1px 5px rgba(186, 230, 253, 0.35), 0 6px 16px rgba(0,0,0,0.58);
@@ -258,10 +338,10 @@
     #btn-jump svg.btn-icon { color: #bae6fd; }
 
     #btn-dash {
-      right: 94px;
-      bottom: 88px;
-      width: 62px;
-      height: 62px;
+      right: 168px;
+      bottom: 72px;
+      width: 50px;
+      height: 50px;
       background: radial-gradient(circle at 32% 28%, rgba(8, 145, 178, 0.26) 0%, rgba(8, 47, 73, 0.16) 85%);
       border-color: #22d3ee;
       box-shadow: 0 0 14px rgba(34, 211, 238, 0.48), inset 0 1px 5px rgba(165, 243, 252, 0.35), 0 6px 16px rgba(0,0,0,0.58);
@@ -270,10 +350,10 @@
     #btn-dash .cd-ring circle { stroke: #22d3ee; }
 
     #btn-run {
-      right: 118px;
-      bottom: 12px;
-      width: 62px;
-      height: 62px;
+      right: 158px;
+      bottom: 132px;
+      width: 50px;
+      height: 50px;
       background: radial-gradient(circle at 32% 28%, rgba(234, 88, 12, 0.26) 0%, rgba(28, 25, 23, 0.16) 85%);
       border-color: #fb923c;
       box-shadow: 0 0 14px rgba(249, 115, 22, 0.45), inset 0 1px 5px rgba(254, 215, 170, 0.35), 0 6px 16px rgba(0,0,0,0.58);
@@ -377,6 +457,11 @@
         <span class="btn-label">LOMPAT</span>
       </button>
 
+      <div id="combo-indicator" class="combo-badge">HIT 1 • L</div>
+      <button id="btn-skill-blink" class="moba-skill-ring" aria-label="Blink">BLINK</button>
+      <button id="btn-skill-debuff" class="moba-skill-ring" aria-label="Debuff">DEBUFF</button>
+      <button id="btn-skill-burst" class="moba-skill-ring" aria-label="Burst">BURST</button>
+
       <button id="btn-attack" class="action-btn" aria-label="Serang">
         <svg class="cd-ring" viewBox="0 0 100 100">
           <circle id="atk-cd-circle" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="0"></circle>
@@ -393,6 +478,7 @@
         <span class="btn-label">SERANG</span>
       </button>
     </div>
+    <button id="btn-fs-float" type="button" aria-label="Layar Penuh">FULLSCREEN</button>
   </div>
 
   <script>
@@ -671,72 +757,55 @@
 
     function triggerAttack() {
       if (player.attackCooldown > 0) return;
+      const isSecondHit = player.combo === 1;
+      player.hand = isSecondHit ? 'right' : 'left';
+      player.state = 'attack';
+      player.attackDuration = isSecondHit ? 0.36 : 0.24;
+      player.attackTime = player.attackDuration;
+      player.attackCooldown = isSecondHit ? 0.34 : 0.18;
+      player.comboWindow = 1.1;
 
-      // Urutan lentur: tangan kiri dulu (0), lalu tangan kanan (1)
-      const isLeft = player.comboWindow > 0 && player.hand === 'left' ? false : (player.hand === 'left' && player.combo === 0 ? true : (player.comboWindow > 0 ? player.hand !== 'left' : true));
-      player.hand = isLeft ? 'left' : 'right';
-      player.combo = isLeft ? 0 : 1;
-      player.comboWindow = 0.72;
+      const dir = player.facing;
+      const lunge = isSecondHit ? 28 : 13;
+      const nx = clamp(player.x + dir * lunge, 40, WORLD_W - 40);
+      if (isWalkable(nx, player.y)) player.x = nx;
 
-      const dur = isLeft ? 0.32 : 0.38;
-      player.attackDuration = dur;
-      player.attackTime = dur;
-      player.attackCooldown = isLeft ? 0.22 : 0.34;
-
-      // Lunge halus mengikuti ayunan tangan
-      const lungeX = player.facing * (isLeft ? 13 : 20);
-      const lungeY = isLeft ? -2 : 2;
-      moveWithClamp(lungeX, lungeY);
-
-      // Efek tebasan belati melengkung (kiri: atas-ke-bawah cyan, kanan: bawah-ke-atas emas-cyan)
+      // Efek tebasan: Hit 1 (tangan kiri) fokus depan, Hit 2 (tangan kanan) sapuan area luas
       slashes.push({
-        x: player.x + player.facing * (isLeft ? 22 : 30),
-        y: player.y - player.z - (isLeft ? 26 : 30),
-        facing: player.facing,
-        hand: player.hand,
-        life: isLeft ? 0.22 : 0.26,
-        maxLife: isLeft ? 0.22 : 0.26
+        x: player.x + dir * (isSecondHit ? 38 : 26),
+        y: player.y - 26,
+        radius: isSecondHit ? 78 : 44,
+        startAngle: isSecondHit ? -1.15 : -0.55,
+        endAngle: isSecondHit ? 1.15 : 0.48,
+        life: isSecondHit ? 0.28 : 0.16,
+        maxLife: isSecondHit ? 0.28 : 0.16,
+        color: isSecondHit ? '#fde047' : '#38bdf8',
+        isArea: isSecondHit,
+        facing: dir
       });
 
-      spawnDust(
-        player.x + player.facing * 16,
-        player.y - 8,
-        isLeft ? 'rgba(125,211,252,0.8)' : 'rgba(253,224,71,0.85)',
-        isLeft ? 4 : 7
-      );
-      btnAttack.classList.add('pressed');
-      setTimeout(() => btnAttack.classList.remove('pressed'), 140);
-    }
-    btnAttack.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerAttack(); });
+      if (isSecondHit) {
+        // Area shockwave ring di tangan kanan
+        particles.push({
+          x: player.x + dir * 24,
+          y: player.y - 10,
+          vx: 0, vy: 0,
+          radius: 10,
+          maxRadius: 84,
+          life: 0.32,
+          maxLife: 0.32,
+          type: 'ring',
+          color: 'rgba(250, 204, 21, 0.85)'
+        });
+        spawnDust(player.x + dir * 26, player.y, 'rgba(254, 240, 138, 0.85)', 8);
+      } else {
+        spawnDust(player.x + dir * 18, player.y, 'rgba(125, 211, 252, 0.75)', 4);
+      }
 
-    // Keyboard
-    window.addEventListener('keydown', (e) => {
-      const k = e.key.toLowerCase();
-      keys.add(k);
-      if (k === ' ' && player.z <= 0.1) triggerJump();
-      if (k === 'e' || k === 'k') triggerDash();
-      if (k === 'j' || k === 'f') triggerAttack();
-    });
-    window.addEventListener('keyup', (e) => { keys.delete(e.key.toLowerCase()); });
-
-    // HUD Controls (Full Screen otomatis tanpa tombol)
-    btnNavmesh.addEventListener('click', () => {
-      config.showNavmesh = !config.showNavmesh;
-      btnNavmesh.classList.toggle('active', config.showNavmesh);
-    });
-
-    let autoFsTried = false;
-    async function tryAutoFullscreen() {
-      if (autoFsTried) return;
-      autoFsTried = true;
-      try {
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-          await document.documentElement.requestFullscreen();
-        }
-        if (screen.orientation && screen.orientation.lock) {
-          await screen.orientation.lock('landscape');
-        }
-      } catch (_) {}
+      // Gilir ke hit berikutnya (0 = kiri, 1 = kanan)
+      player.combo = isSecondHit ? 0 : 1;
+      const badge = document.getElementById('combo-indicator');
+      if (badge) badge.textContent = player.combo === 0 ? 'AREA • R' : 'HIT 1 • L';
     }
     function nudgeMobileViewport() {
       try { window.scrollTo(0, 1); } catch (_) {}
@@ -1215,6 +1284,62 @@
         }
       }
       window.addEventListener('pointerdown', tryLockLandscape, { once: true });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const fsBtn = document.getElementById('btn-fs-float');
+      function enterFullscreen() {
+        const el = document.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen;
+        if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+          Promise.resolve(req.call(el)).catch(() => {});
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      }
+      if (fsBtn) {
+        fsBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          enterFullscreen();
+        });
+      }
+      document.addEventListener('fullscreenchange', () => {
+        if (fsBtn) fsBtn.classList.toggle('is-fs', !!document.fullscreenElement);
+      });
+
+      const blinkBtn = document.getElementById('btn-skill-blink');
+      const debuffBtn = document.getElementById('btn-skill-debuff');
+      const burstBtn = document.getElementById('btn-skill-burst');
+
+      function bindSkill(btn, fn) {
+        if (!btn) return;
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          btn.classList.add('pressed');
+          fn();
+        });
+        const release = () => btn.classList.remove('pressed');
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointercancel', release);
+      }
+
+      bindSkill(blinkBtn, () => {
+        if (typeof triggerDash === 'function') triggerDash();
+      });
+      bindSkill(debuffBtn, () => {
+        if (typeof spawnDust === 'function' && typeof player !== 'undefined') {
+          spawnDust(player.x, player.y, 'rgba(56, 189, 248, 0.9)', 10);
+        }
+      });
+      bindSkill(burstBtn, () => {
+        if (typeof player !== 'undefined' && typeof triggerAttack === 'function') {
+          player.combo = 1;
+          triggerAttack();
+        }
+      });
     })();
   </script>
 </body>

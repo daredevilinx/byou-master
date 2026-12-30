@@ -2,7 +2,7 @@
   "name": "BYou Master - Modern City Plaza Arena v8",
   "short_name": "BYou Master",
   "start_url": "./index.html",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "landscape",
   "background_color": "#090d16",
   "theme_color": "#0f172a"
