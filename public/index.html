@@ -566,8 +566,8 @@
     spriteImg.src = './bayu-sprite.png';
 
     const config = {
-      heroScale: 0.105,
-      camZoom: 1.15,
+      heroScale: 0.125,
+      camZoom: 1.52,
       walkFps: 7,
       runFps: 12,
       flipSprite: false,
@@ -580,38 +580,39 @@
       const { w: vw, h: vh } = getViewportSize();
       const aspect = vw / Math.max(1, vh);
       if (aspect < 1.35) {
-        config.camZoom = 1.25;
-        config.heroScale = 0.085;
-      } else if (aspect < 1.75) {
-        config.camZoom = 1.15;
+        config.camZoom = 1.65;
         config.heroScale = 0.105;
-      } else {
-        config.camZoom = 1.05;
+      } else if (aspect < 1.75) {
+        config.camZoom = 1.52;
         config.heroScale = 0.125;
+      } else {
+        config.camZoom = 1.38;
+        config.heroScale = 0.145;
       }
     }
 
-    // Navmesh mengikuti GARIS BIRU (ring tengah + cabang atas/bawah + jalur kiri/kanan)
+    // Navmesh mengikuti GARIS BIRU (ring tengah + cabang atas/bawah + jalur kiri/kanan, anti-mentok)
     const BLUE_PATH_SEGMENTS = [
       // Cabang atas kiri & kanan ke ring
-      [0.24, 0.35, 0.35, 0.45],
-      [0.76, 0.35, 0.65, 0.45],
+      [0.24, 0.35, 0.36, 0.45],
+      [0.76, 0.35, 0.64, 0.45],
       // Cabang tangga kiri (atas ke bawah)
-      [0.35, 0.45, 0.25, 0.56],
+      [0.36, 0.45, 0.25, 0.56],
       [0.25, 0.56, 0.02, 0.74],
       // Cabang bawah kiri
-      [0.33, 0.72, 0.02, 0.96],
+      [0.34, 0.72, 0.02, 0.96],
       // Cabang tangga kanan (atas ke bawah)
-      [0.65, 0.45, 0.76, 0.56],
+      [0.64, 0.45, 0.76, 0.56],
       [0.76, 0.56, 0.97, 0.76],
       // Cabang bawah kanan
-      [0.67, 0.72, 0.92, 0.96],
-      // Jembatan tengah bawah
-      [0.58, 0.75, 0.87, 0.96]
+      [0.66, 0.72, 0.92, 0.96],
+      // Jembatan tengah bawah (nyambung mulus ke ring)
+      [0.54, 0.75, 0.87, 0.96],
+      [0.46, 0.75, 0.13, 0.96]
     ];
     const BLUE_RING = { cx: 0.50, cy: 0.59, rx: 0.225, ry: 0.175 };
-    const BLUE_CORRIDOR_HALF_W = 0.052; // lebar jalur biru ternormalisasi
-    const FOUNTAIN = { cx: 0.50, cy: 0.59, rx: 0.145, ry: 0.115 };
+    const BLUE_CORRIDOR_HALF_W = 0.088; // koridor lebih lega agar persimpangan & tikungan tidak mentok
+    const FOUNTAIN = { cx: 0.50, cy: 0.59, rx: 0.122, ry: 0.095 };
     const WATER_ZONES = [];
     const WALK_POLYS = BLUE_PATH_SEGMENTS.map(s => [
       { x: s[0], y: s[1] }, { x: s[2], y: s[3] }
@@ -627,11 +628,16 @@
     }
 
     function distToBlueRing(nx, ny) {
-      const dx = (nx - BLUE_RING.cx) / BLUE_RING.rx;
-      const dy = (ny - BLUE_RING.cy) / BLUE_RING.ry;
-      const r = Math.hypot(dx, dy);
-      const avgRad = (BLUE_RING.rx + BLUE_RING.ry) * 0.5;
-      return Math.abs(r - 1.0) * avgRad;
+      // Sampling 64 titik elips agar jarak di sudut atas/bawah tidak terdistorsi
+      let minD = Infinity;
+      for (let i = 0; i < 64; i++) {
+        const a = (i / 64) * Math.PI * 2;
+        const rx = BLUE_RING.cx + Math.cos(a) * BLUE_RING.rx;
+        const ry = BLUE_RING.cy + Math.sin(a) * BLUE_RING.ry;
+        const d = Math.hypot(nx - rx, ny - ry);
+        if (d < minD) minD = d;
+      }
+      return minD;
     }
 
     function isOnBluePath(x, y) {
@@ -639,7 +645,7 @@
       // Tolak masuk ke dalam air mancur tengah
       const fdx = (nx - FOUNTAIN.cx) / FOUNTAIN.rx;
       const fdy = (ny - FOUNTAIN.cy) / FOUNTAIN.ry;
-      if (fdx * fdx + fdy * fdy < 0.92) return false;
+      if (fdx * fdx + fdy * fdy < 0.85) return false;
 
       if (distToBlueRing(nx, ny) <= BLUE_CORRIDOR_HALF_W) return true;
       for (const s of BLUE_PATH_SEGMENTS) {
@@ -1214,14 +1220,24 @@
       const sx = dx / steps;
       const sy = dy / steps;
       for (let i = 0; i < steps; i++) {
-        if (isWalkable(player.x + sx, player.y + sy)) {
-          player.x += sx; player.y += sy;
-        } else if (isWalkable(player.x + sx, player.y)) {
-          player.x += sx;
-        } else if (isWalkable(player.x, player.y + sy)) {
-          player.y += sy;
+        const tx = clamp(player.x + sx, 16, WORLD_W - 16);
+        const ty = clamp(player.y + sy, 120, WORLD_H - 12);
+        if (isWalkable(tx, ty)) {
+          player.x = tx; player.y = ty;
+        } else if (isWalkable(tx, player.y)) {
+          player.x = tx;
+        } else if (isWalkable(player.x, ty)) {
+          player.y = ty;
         } else {
-          break;
+          // Slide halus ke titik terdekat pada jalur biru agar tidak nyangkut/mentok
+          const sn = snapToBluePath(tx, ty);
+          const mix = 0.22;
+          const nextX = player.x + (sn.x - player.x) * mix;
+          const nextY = player.y + (sn.y - player.y) * mix;
+          if (isWalkable(nextX, nextY)) {
+            player.x = nextX;
+            player.y = nextY;
+          }
         }
       }
     }
@@ -1377,6 +1393,23 @@
         ctx.restore();
       });
 
+
+      if (config.showNavmesh) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(59, 130, 246, 0.35)';
+        ctx.lineWidth = BLUE_CORRIDOR_HALF_W * 2 * WORLD_H;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.ellipse(BLUE_RING.cx * WORLD_W, BLUE_RING.cy * WORLD_H, BLUE_RING.rx * WORLD_W, BLUE_RING.ry * WORLD_H, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        for (const s of BLUE_PATH_SEGMENTS) {
+          ctx.beginPath();
+          ctx.moveTo(s[0] * WORLD_W, s[1] * WORLD_H);
+          ctx.lineTo(s[2] * WORLD_W, s[3] * WORLD_H);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
       drawHero();
       drawSlashes();
       try {
@@ -1512,7 +1545,7 @@
         if (mLoaded && mImg && mImg.naturalWidth > 0) {
           const cw = mImg.naturalWidth / 4;
           const ch = mImg.naturalHeight / 3;
-          const drawH = 38;
+          const drawH = 50;
           const drawW = drawH * (cw / ch);
           ctx.save();
           if (m.facing < 0) ctx.scale(-1, 1);
@@ -1537,9 +1570,9 @@
         // HP Bar monster
         const bw = 58, bh = 7;
         ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-        ctx.fillRect(-bw / 2, -46, bw, bh);
+        ctx.fillRect(-bw / 2, -58, bw, bh);
         ctx.fillStyle = m.aggroTimer > 0 ? '#f43f5e' : '#22c55e';
-        ctx.fillRect(-bw / 2 + 1, -45, (bw - 2) * (m.hp / m.maxHp), bh - 2);
+        ctx.fillRect(-bw / 2 + 1, -57, (bw - 2) * (m.hp / m.maxHp), bh - 2);
         ctx.restore();
       }
 
