@@ -813,7 +813,7 @@
     }
     window.addEventListener('load', () => setTimeout(nudgeMobileViewport, 80));
     window.addEventListener('pointerdown', () => {
-      tryAutoFullscreen();
+      if (typeof tryAutoFullscreen === "function") tryAutoFullscreen();
       nudgeMobileViewport();
     }, { once: true });
     setTimeout(tryAutoFullscreen, 250);
