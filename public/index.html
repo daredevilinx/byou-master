@@ -613,6 +613,9 @@
     const BLUE_CORRIDOR_HALF_W = 0.052; // lebar jalur biru ternormalisasi
     const FOUNTAIN = { cx: 0.50, cy: 0.59, rx: 0.145, ry: 0.115 };
     const WATER_ZONES = [];
+    const WALK_POLYS = BLUE_PATH_SEGMENTS.map(s => [
+      { x: s[0], y: s[1] }, { x: s[2], y: s[3] }
+    ]);
 
     function distToSegment(px, py, x1, y1, x2, y2) {
       const vx = x2 - x1, vy = y2 - y1;
