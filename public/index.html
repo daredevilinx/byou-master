@@ -503,7 +503,7 @@
   
     /* Custom Sprite HUD (15011.png) */
     #joystick-base {
-      background: url('./hud-joystick.png?v=52') center/contain no-repeat !important;
+      background: url('./hud-joystick.png?v=53') center/contain no-repeat !important;
       border: none !important;
       box-shadow: none !important;
     }
@@ -520,29 +520,29 @@
     .skill-fill,
     #ult-fill-bar { display: none !important; }
     #btn-attack {
-      background: url('./hud-attack.png?v=52') center/contain no-repeat !important;
+      background: url('./hud-attack.png?v=53') center/contain no-repeat !important;
       width: 96px !important; height: 96px !important;
       right: 16px !important; bottom: 18px !important;
     }
     #btn-dash {
-      background: url('./hud-ultimate.png?v=52') center/contain no-repeat !important;
+      background: url('./hud-ultimate.png?v=53') center/contain no-repeat !important;
       width: 72px !important; height: 72px !important;
       right: 26px !important; bottom: 124px !important;
     }
     #btn-jump {
-      background: url('./hud-jump.png?v=52') center/contain no-repeat !important;
+      background: url('./hud-jump.png?v=53') center/contain no-repeat !important;
       width: 66px !important; height: 66px !important;
       right: 108px !important; bottom: 96px !important;
     }
     #btn-run {
-      background: url('./hud-blink.png?v=52') center/contain no-repeat !important;
+      background: url('./hud-blink.png?v=53') center/contain no-repeat !important;
       width: 64px !important; height: 64px !important;
       right: 118px !important; bottom: 20px !important;
     }
     #bottom-skill-bar { gap: 10px !important; bottom: 16px !important; }
-    #btn-skill-blink { background: url('./hud-double.png?v=52') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
-    #btn-skill-debuff { background: url('./hud-heal.png?v=52') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
-    #btn-skill-burst { background: url('./hud-recall.png?v=52') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-blink { background: url('./hud-double.png?v=53') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-debuff { background: url('./hud-heal.png?v=53') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-burst { background: url('./hud-recall.png?v=53') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
     /* Gunakan garis kuning bawaan gambar (Blink & Ultimate) dengan mask conic-gradient */
     .hud-cd-sweep {
       position: absolute;
@@ -752,11 +752,11 @@
     const spriteImg = new Image();
     spriteImg.onload = () => { spriteLoaded = true; };
     spriteImg.onerror = () => { spriteLoaded = false; };
-    spriteImg.src = './bayu-sprite.png';
+    spriteImg.src = './bayu-sprite.png?v=53';
 
     const config = {
       heroScale: 0.125,
-      camZoom: 1.52,
+      camZoom: 1.0,
       walkFps: 7,
       runFps: 12,
       flipSprite: false,
@@ -769,13 +769,13 @@
       const { w: vw, h: vh } = getViewportSize();
       const aspect = vw / Math.max(1, vh);
       if (aspect < 1.35) {
-        config.camZoom = 1.65;
+        config.camZoom = 1.15;
         config.heroScale = 0.105;
       } else if (aspect < 1.75) {
-        config.camZoom = 1.52;
+        config.camZoom = 1.0;
         config.heroScale = 0.125;
       } else {
-        config.camZoom = 1.38;
+        config.camZoom = 0.90;
         config.heroScale = 0.145;
       }
     }
@@ -1797,7 +1797,7 @@
       if (!window.__ultVolleys) window.__ultVolleys = [];
       if (!window.__monsters) {
         const mImg = new Image();
-        mImg.src = './monster-sprite.png';
+        mImg.src = './monster-sprite.png?v=53';
         window.__monsterImg = mImg;
         window.__monsterImgLoaded = false;
         mImg.onload = () => { window.__monsterImgLoaded = true; }; mImg.onerror = () => { window.__monsterImgLoaded = false; };
