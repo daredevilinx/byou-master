@@ -1329,6 +1329,167 @@
       drawSlashes();
       ctx.restore();
 
+
+      // --- Monster AI & Combat (4x3 spritesheet: row 0=idle, row 1=walk, row 2=attack) ---
+      if (!window.__monsters) {
+        const mImg = new Image();
+        mImg.src = './monster-sprite.png';
+        window.__monsterImg = mImg;
+        window.__monsterImgLoaded = false;
+        mImg.onload = () => { window.__monsterImgLoaded = true; };
+
+        window.__monsters = [
+          { id: 'm1', x: 1040, y: 550, homeX: 1040, homeY: 550, hp: 100, maxHp: 100, state: 'idle', facing: -1, animTimer: 0, frame: 0, atkCooldown: 0, atkAnim: 0, aggroTimer: 0, hitFlash: 0, deadTimer: 0 },
+          { id: 'm2', x: 560,  y: 590, homeX: 560,  homeY: 590, hp: 100, maxHp: 100, state: 'idle', facing: 1,  animTimer: 0, frame: 0, atkCooldown: 0, atkAnim: 0, aggroTimer: 0, hitFlash: 0, deadTimer: 0 }
+        ];
+      }
+
+      const monsters = window.__monsters;
+      const mImg = window.__monsterImg;
+      const mLoaded = window.__monsterImgLoaded;
+
+      // Deteksi serangan hero (SERANG / ULTIMATE) ke monster
+      const heroAttacking = (player.attackTime > 0) || (player.state === 'attack');
+      const heroHitRange = (player.attackDuration && player.attackDuration >= 0.5) ? 155 : 108;
+
+      for (const m of monsters) {
+        if (m.hitFlash > 0) m.hitFlash = Math.max(0, m.hitFlash - dt);
+        if (m.atkCooldown > 0) m.atkCooldown = Math.max(0, m.atkCooldown - dt);
+        if (m.atkAnim > 0) m.atkAnim = Math.max(0, m.atkAnim - dt);
+
+        if (m.hp <= 0) {
+          m.deadTimer += dt;
+          if (m.deadTimer >= 5.0) {
+            m.hp = m.maxHp;
+            m.x = m.homeX;
+            m.y = m.homeY;
+            m.state = 'idle';
+            m.aggroTimer = 0;
+            m.deadTimer = 0;
+          }
+          continue;
+        }
+
+        const dx = player.x - m.x;
+        const dy = player.y - m.y;
+        const dist = Math.hypot(dx, dy);
+
+        // Terkena hit hero
+        if (heroAttacking && dist <= heroHitRange && m.hitFlash <= 0.05) {
+          const dmg = (player.attackDuration && player.attackDuration >= 0.5) ? 45 : (player.combo === 0 ? 28 : 18);
+          m.hp = Math.max(0, m.hp - dmg);
+          m.hitFlash = 0.28;
+          m.aggroTimer = 6.5;
+          m.state = 'chase';
+          const kb = (dist > 1) ? (dx / dist) : (player.facing || 1);
+          const nx = clamp(m.x + kb * 26, 80, WORLD_W - 80);
+          if (typeof isWalkable === 'function' ? isWalkable(nx, m.y) : true) m.x = nx;
+          if (typeof spawnDust === 'function') spawnDust(m.x, m.y, 'rgba(250, 204, 21, 0.9)', 6);
+        }
+
+        if (m.aggroTimer > 0) {
+          m.aggroTimer = Math.max(0, m.aggroTimer - dt);
+          if (Math.abs(dx) > 4) m.facing = dx >= 0 ? 1 : -1;
+
+          if (dist <= 76) {
+            m.state = 'attack';
+            if (m.atkCooldown <= 0) {
+              m.atkCooldown = 1.35;
+              m.atkAnim = 0.45;
+              player.hp = Math.max(0, (player.hp || 100) - 8);
+              if (typeof slashes !== 'undefined') {
+                slashes.push({
+                  x: m.x + m.facing * 26,
+                  y: m.y - 24,
+                  radius: 54,
+                  startAngle: -0.9,
+                  endAngle: 0.9,
+                  life: 0.22,
+                  maxLife: 0.22,
+                  color: '#fb7185',
+                  isArea: true,
+                  facing: m.facing
+                });
+              }
+              if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(251, 113, 133, 0.85)', 5);
+            }
+          } else {
+            m.state = 'chase';
+            const spd = 115;
+            const nx = clamp(m.x + (dx / Math.max(1, dist)) * spd * dt, 80, WORLD_W - 80);
+            const ny = clamp(m.y + (dy / Math.max(1, dist)) * spd * 0.72 * dt, 220, WORLD_H - 60);
+            if (typeof isWalkable === 'function' ? isWalkable(nx, ny) : true) {
+              m.x = nx;
+              m.y = ny;
+            }
+          }
+        } else {
+          // Diam & patrol pelan di sekitar home
+          m.state = 'idle';
+          const driftX = m.homeX + Math.sin(now * 0.0012 + (m.id === 'm2' ? 2.1 : 0)) * 38;
+          if (Math.abs(driftX - m.x) > 1.5) {
+            m.facing = driftX > m.x ? 1 : -1;
+            const nx = clamp(m.x + Math.sign(driftX - m.x) * 32 * dt, 80, WORLD_W - 80);
+            if (typeof isWalkable === 'function' ? isWalkable(nx, m.y) : true) {
+              m.x = nx;
+              m.state = 'walk';
+            }
+          }
+        }
+
+        // Animasi frame 4x3
+        const fps = (m.state === 'attack' || m.atkAnim > 0) ? 10 : (m.state === 'chase' || m.state === 'walk' ? 8 : 4);
+        m.animTimer += dt;
+        if (m.animTimer >= 1 / fps) {
+          m.animTimer = 0;
+          m.frame = (m.frame + 1) % 4;
+        }
+      }
+
+      // Render Monster di atas arena
+      for (const m of monsters) {
+        if (m.hp <= 0) continue;
+        const row = (m.atkAnim > 0 || m.state === 'attack') ? 2 : ((m.state === 'chase' || m.state === 'walk') ? 1 : 0);
+        const col = m.frame % 4;
+
+        ctx.save();
+        ctx.translate(m.x, m.y);
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath();
+        ctx.ellipse(0, 6, 32, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (mLoaded && mImg && mImg.naturalWidth > 0) {
+          const cw = mImg.naturalWidth / 4;
+          const ch = mImg.naturalHeight / 3;
+          const drawH = 112;
+          const drawW = drawH * (cw / ch);
+          ctx.save();
+          if (m.facing < 0) ctx.scale(-1, 1);
+          ctx.drawImage(mImg, col * cw, row * ch, cw, ch, -drawW / 2, -drawH + 14, drawW, drawH);
+          if (m.hitFlash > 0) {
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.fillRect(-drawW / 2, -drawH + 14, drawW, drawH);
+          }
+          ctx.restore();
+        } else {
+          ctx.fillStyle = m.hitFlash > 0 ? '#fde047' : '#2dd4bf';
+          ctx.beginPath();
+          ctx.arc(0, -34, 28, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // HP Bar monster
+        const bw = 58, bh = 7;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+        ctx.fillRect(-bw / 2, -116, bw, bh);
+        ctx.fillStyle = m.aggroTimer > 0 ? '#f43f5e' : '#22c55e';
+        ctx.fillRect(-bw / 2 + 1, -115, (bw - 2) * (m.hp / m.maxHp), bh - 2);
+        ctx.restore();
+      }
+
       drawMinimap();
       requestAnimationFrame(loop);
     }
