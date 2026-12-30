@@ -811,13 +811,28 @@
       try { window.scrollTo(0, 1); } catch (_) {}
       resizeCanvas();
     }
+    function tryAutoFullscreen() {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen;
+      if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+        try {
+          const res = req.call(el);
+          if (res && typeof res.catch === 'function') res.catch(() => {});
+        } catch (_) {}
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        try {
+          const lockRes = screen.orientation.lock('landscape');
+          if (lockRes && typeof lockRes.catch === 'function') lockRes.catch(() => {});
+        } catch (_) {}
+      }
+    }
     window.addEventListener('load', () => setTimeout(nudgeMobileViewport, 80));
     window.addEventListener('pointerdown', () => {
-      if (typeof tryAutoFullscreen === "function") tryAutoFullscreen();
+      tryAutoFullscreen();
       nudgeMobileViewport();
     }, { once: true });
     setTimeout(tryAutoFullscreen, 250);
-
     function drawFallbackBackground() {
       const g = ctx.createLinearGradient(0, 0, 0, WORLD_H);
       g.addColorStop(0, '#bae6fd'); g.addColorStop(0.35, '#dbeafe'); g.addColorStop(1, '#1e3a5f');
