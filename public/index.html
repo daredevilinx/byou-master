@@ -780,91 +780,82 @@
       }
     }
 
-    // Navmesh presisi blok merah (14999_2.jpg): plaza utama + sayap kiri/kanan + jembatan bawah, eksklusi air mancur & sungai
-    const RED_WALK_POLYS = [
-      // Blok merah utama (plaza tengah + sayap atas kiri/kanan + tepi jembatan)
-      [
-        { x: 0.42, y: 0.35 }, { x: 0.58, y: 0.35 },
-        { x: 0.74, y: 0.38 }, { x: 0.85, y: 0.51 }, { x: 0.99, y: 0.49 },
-        { x: 0.95, y: 0.60 }, { x: 0.82, y: 0.67 }, { x: 0.73, y: 0.76 },
-        { x: 0.58, y: 0.83 }, { x: 0.42, y: 0.83 }, { x: 0.27, y: 0.76 },
-        { x: 0.17, y: 0.67 }, { x: 0.04, y: 0.60 }, { x: 0.01, y: 0.53 },
-        { x: 0.15, y: 0.52 }, { x: 0.26, y: 0.38 }
-      ],
-      // Cabang merah kiri bawah (menuju tepi bawah kiri, hindari kolam tengah bawah)
-      [
-        { x: 0.00, y: 0.66 }, { x: 0.24, y: 0.62 }, { x: 0.33, y: 0.76 },
-        { x: 0.08, y: 0.98 }, { x: 0.00, y: 0.95 }
-      ],
-      // Cabang merah kanan bawah (menuju tepi bawah kanan, hindari kolam tengah bawah)
-      [
-        { x: 0.76, y: 0.62 }, { x: 1.00, y: 0.66 }, { x: 1.00, y: 0.95 },
-        { x: 0.92, y: 0.98 }, { x: 0.67, y: 0.76 }
-      ]
+    // Navmesh grid presisi mengikuti jaringan koridor merah/biru + plaza (eksklusi air mancur & kanal)
+    const NAV_COLS = 80;
+    const NAV_ROWS = 45;
+    const NAV_MASK = [
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000111111111100000000000000000000000000000000000',
+      '00000000000000000000000000000000000111111111100000000000000000000000000000000000',
+      '00000000100000000000000000000000000111111111100000000000000000000000000000000000',
+      '00000001111000000000000000000000000111111111100000000000000000000000011110000000',
+      '00000111111110000000000000000000000111111111100000000000000000000001111111100000',
+      '00001111111111100000000000000000000111111111100000000000000000000111111111110000',
+      '00111111111111111000000000001111111111111111111111110000000000011111111111111100',
+      '01111111111111111110000011111111111111111111111111111111000001111111111111111110',
+      '00001111111111111111111111111111111111111111111111111111111111111111111111110000',
+      '00000011111111111111111111111110000111111111100001111111111111111111111111000000',
+      '00000000011111111111111111100000000111111111100000000111111111111111111000000000',
+      '00000000000111111111111111110001111111111111111110001111111111111111100000000000',
+      '00000000000000111111111111111111111111111111111111111111111111111100000000000000',
+      '00000000000001111111111111111111111111111111111111111111111111111110000000000000',
+      '00000000000011111111111111111111111111111111111111111111111111111111000000000000',
+      '00000000000111111100011111111111111111111111111111111111111000111111100000000000',
+      '00000000001111111000000011111111111111111111111111111111100000011111110000000000',
+      '00000000001111111000000011111111111111000011111111111111000000011111110000000000',
+      '00000000011111110000000111111111111100000000111111111111100000001111111000000000',
+      '00000000011111110000000111111111111000000000011111111111100000001111111000000000',
+      '00000000011111110000000111111111111000000000011111111111100000001111111000000000',
+      '00000000011111110000000111111111111000000000011111111111100000001111111000000000',
+      '00000000011111110000000011111111111100000000111111111111000000001111111000000000',
+      '00000000001111111000000011111111111111100111111111111111000000011111110000000000',
+      '00000000001111111000000111111111111111111111111111111111100000011111110000000000',
+      '00000000000111111100111111111111111111111111111111111111111100111111100000000000',
+      '00000000000011111111111111111111111111111111111111111111111111111111000000000000',
+      '00000000000001111111111111111111111111111111111111111111111111111110000000000000',
+      '00000000000001111111111111111011111111111111111111011111111111111110000000000000',
+      '00000000001111111111111111100000111111111111111100000111111111111111110000000000',
+      '00000000111111111111111111110000000111111111100000001111111111111111111100000000',
+      '00000111111111111111111111111111100111111111100111111111111111111111111111100000',
+      '00011111111111111111101111111111111111111111111111111111110111111111111111111000',
+      '01111111111111111100000000111111111111111111111111111100000000111111111111111110',
+      '00011111111111110000000000000011111111111111111111000000000000001111111111111000',
+      '00001111111111000000000000000000000111111111100000000000000000000011111111110000',
+      '00000011111100000000000000000000000111111111100000000000000000000000111111000000',
+      '00000001110000000000000000000000000111111111100000000000000000000000001110000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000'
     ];
-    const BLUE_PATH_SEGMENTS = [
-      [0.24, 0.36, 0.36, 0.45], [0.76, 0.36, 0.64, 0.45],
-      [0.36, 0.45, 0.25, 0.56], [0.25, 0.56, 0.04, 0.72],
-      [0.64, 0.45, 0.76, 0.56], [0.76, 0.56, 0.96, 0.73]
-    ];
-    const BLUE_RING = { cx: 0.50, cy: 0.585, rx: 0.215, ry: 0.165 };
-    const BLUE_CORRIDOR_HALF_W = 0.06;
-    const FOUNTAIN = { cx: 0.50, cy: 0.585, rx: 0.086, ry: 0.066 };
-    const FORBIDDEN_RECTS = [
-      { x0: 0.00, y0: 0.00, x1: 1.00, y1: 0.34 },
-      // Blokir penuh area sungai/kolam bawah (jembatan & air di bawah plaza)
-      { x0: 0.18, y0: 0.80, x1: 0.82, y1: 1.00 }
-    ];
-    const WATER_ZONES = [
-      // Kolam/sungai bawah tengah & sisi jembatan
-      [ { x: 0.16, y: 0.79 }, { x: 0.84, y: 0.79 }, { x: 0.92, y: 1.00 }, { x: 0.08, y: 1.00 } ],
-      // Kolam/sungai kiri & kanan samping
-      [ { x: 0.00, y: 0.76 }, { x: 0.22, y: 0.76 }, { x: 0.22, y: 1.00 }, { x: 0.00, y: 1.00 } ],
-      [ { x: 0.78, y: 0.76 }, { x: 1.00, y: 0.76 }, { x: 1.00, y: 1.00 }, { x: 0.78, y: 1.00 } ]
-    ];
-    const WALK_POLYS = RED_WALK_POLYS;
-
-    function pointInPoly(px, py, poly) {
-      let inside = false;
-      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-        const xi = poly[i].x * WORLD_W, yi = poly[i].y * WORLD_H;
-        const xj = poly[j].x * WORLD_W, yj = poly[j].y * WORLD_H;
-        const intersect = ((yi > py) !== (yj > py)) &&
-          (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-6) + xi);
-        if (intersect) inside = !inside;
-      }
-      return inside;
-    }
+    const FOUNTAIN = { cx: 0.50, cy: 0.585, rx: 0.062, ry: 0.072 };
 
     function isForbiddenZone(x, y) {
       const nx = x / WORLD_W, ny = y / WORLD_H;
       const fdx = (nx - FOUNTAIN.cx) / FOUNTAIN.rx;
       const fdy = (ny - FOUNTAIN.cy) / FOUNTAIN.ry;
-      if (fdx * fdx + fdy * fdy <= 1.0) return true;
-      for (const r of FORBIDDEN_RECTS) {
-        if (nx >= r.x0 && nx <= r.x1 && ny >= r.y0 && ny <= r.y1) return true;
-      }
-      for (const wz of WATER_ZONES) {
-        if (pointInPoly(x, y, wz)) return true;
-      }
-      return false;
+      return (fdx * fdx + fdy * fdy) <= 1.0;
     }
 
     function isWalkable(x, y) {
       if (isForbiddenZone(x, y)) return false;
-      return RED_WALK_POLYS.some(poly => pointInPoly(x, y, poly));
+      const gx = Math.floor((x / WORLD_W) * NAV_COLS);
+      const gy = Math.floor((y / WORLD_H) * NAV_ROWS);
+      if (gy < 0 || gy >= NAV_ROWS || gx < 0 || gx >= NAV_COLS) return false;
+      return NAV_MASK[gy][gx] === '1';
     }
 
     function snapToBluePath(x, y) {
       if (isWalkable(x, y)) return { x, y };
-      let bestX = WORLD_W * 0.50, bestY = WORLD_H * 0.50, bestD = Infinity;
-      const rings = [0.14, 0.22, 0.30];
-      for (const r of rings) {
-        for (let i = 0; i < 36; i++) {
-          const a = (i / 36) * Math.PI * 2;
-          const px = (0.50 + Math.cos(a) * r) * WORLD_W;
-          const py = (0.58 + Math.sin(a) * r * 0.65) * WORLD_H;
-          if (!isWalkable(px, py)) continue;
+      let bestX = WORLD_W * 0.50, bestY = WORLD_H * 0.43, bestD = Infinity;
+      for (let gy = 0; gy < NAV_ROWS; gy++) {
+        for (let gx = 0; gx < NAV_COLS; gx++) {
+          if (NAV_MASK[gy][gx] !== '1') continue;
+          const px = ((gx + 0.5) / NAV_COLS) * WORLD_W;
+          const py = ((gy + 0.5) / NAV_ROWS) * WORLD_H;
+          if (isForbiddenZone(px, py)) continue;
           const d = Math.hypot(x - px, y - py);
           if (d < bestD) { bestD = d; bestX = px; bestY = py; }
         }
@@ -1391,7 +1382,7 @@
       const sy = dy / steps;
       for (let i = 0; i < steps; i++) {
         const tx = clamp(player.x + sx, 16, WORLD_W - 16);
-        const ty = clamp(player.y + sy, WORLD_H * 0.35, WORLD_H * 0.78);
+        const ty = clamp(player.y + sy, WORLD_H * 0.14, WORLD_H * 0.96);
         if (isWalkable(tx, ty)) {
           player.x = tx; player.y = ty;
         } else if (isWalkable(tx, player.y)) {
@@ -1666,7 +1657,7 @@
         const stepX = (desiredX - dc.x) * Math.min(1, dt * 6.5);
         const stepY = (desiredY - dc.y) * Math.min(1, dt * 6.5);
         const candX = clamp(dc.x + stepX, 20, WORLD_W - 20);
-        const candY = clamp(dc.y + stepY, WORLD_H * 0.35, WORLD_H * 0.78);
+        const candY = clamp(dc.y + stepY, WORLD_H * 0.14, WORLD_H * 0.96);
         if (typeof isWalkable === 'function' && isWalkable(candX, candY)) {
           dc.x = candX;
           dc.y = candY;
@@ -1869,13 +1860,30 @@
           m.aggroTimer = Math.max(0, m.aggroTimer - dt);
           if (Math.abs(dx) > 4) m.facing = dx >= 0 ? 1 : -1;
 
-          if (dist <= 86) {
+          // Ikuti hero ke mana pun hero pergi selama monster masih dalam mode menyerang/aggro
+          if (dist > 62) {
+            m.state = 'chase';
+            const speed = 138;
+            const nx = m.x + (dx / Math.max(1, dist)) * speed * dt;
+            const ny = m.y + (dy / Math.max(1, dist)) * speed * dt;
+            if (typeof isWalkable === 'function' && isWalkable(nx, ny)) {
+              m.x = nx;
+              m.y = ny;
+            } else {
+              const sn = (typeof snapToBluePath === 'function') ? snapToBluePath(nx, ny) : { x: nx, y: ny };
+              m.x = m.x * 0.78 + sn.x * 0.22;
+              m.y = m.y * 0.78 + sn.y * 0.22;
+            }
+          }
+
+          if (dist <= 88) {
             m.state = 'attack';
             if (m.atkCooldown <= 0) {
               m.atkCooldown = 1.25;
               m.atkAnim = 0.45;
               const mLv = m.level || 1;
-              const mDmg = 8 + mLv * 4;
+              // Damage level 1 dibuat ringan agar tidak cepat membunuh hero
+              const mDmg = mLv <= 1 ? 4 : Math.max(4, 3 + mLv * 3);
               const cloneActive = !!(window.__doubleHeroUntil && (performance.now() / 1000) < window.__doubleHeroUntil);
               const missChance = cloneActive ? 0.40 : 0.28;
               if (respawnInvuln > 0 || Math.random() < missChance) {
@@ -2150,7 +2158,7 @@
           readyAt.blink = t + CD.blink;
           const dir = player.facing || 1;
           const tx = clamp(player.x + dir * 130, 24, WORLD_W - 24);
-          const safeY = clamp(player.y, WORLD_H * 0.35, WORLD_H * 0.78);
+          const safeY = clamp(player.y, WORLD_H * 0.14, WORLD_H * 0.96);
           const sn = (typeof snapToBluePath === 'function') ? snapToBluePath(tx, safeY) : { x: tx, y: safeY };
           if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(192,132,252,0.9)', 10);
           player.x = sn.x; player.y = sn.y;
@@ -2295,7 +2303,7 @@
             el.style.background = 'transparent';
           } else {
             const pct = (1 - (rem / CD[key])) * 360;
-            el.style.background = `conic-gradient(transparent 0deg, transparent ${pct.toFixed(1)}deg, rgba(10,12,20,0.68) ${pct.toFixed(1)}deg, rgba(10,12,20,0.68) 360deg)`;
+            el.style.background = `conic-gradient(transparent 0deg, transparent ${pct.toFixed(1)}deg, rgba(15,23,42,0.62) ${pct.toFixed(1)}deg, rgba(15,23,42,0.62) 360deg)`;
           }
         };
         updSweep(window.__sweepBlink, 'blink');
