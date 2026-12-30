@@ -428,6 +428,42 @@
       background: rgba(255, 255, 255, 0.42) !important;
     }
 
+  
+    /* MOBA Gold-Rimmed HUD inspired by reference */
+    .action-btn, .moba-skill-mini {
+      border-radius: 999px !important;
+      border: 2.5px solid rgba(245, 198, 82, 0.92) !important;
+      box-shadow:
+        0 0 0 2px rgba(15, 23, 42, 0.35),
+        0 10px 22px rgba(2, 6, 23, 0.32),
+        inset 0 2px 6px rgba(255, 255, 255, 0.45) !important;
+    }
+    #btn-attack {
+      background: radial-gradient(circle at 35% 30%, rgba(254, 240, 138, 0.55), rgba(217, 119, 6, 0.42) 68%, rgba(15, 23, 42, 0.55)) !important;
+    }
+    #btn-dash {
+      background: radial-gradient(circle at 35% 30%, rgba(125, 211, 252, 0.52), rgba(37, 99, 235, 0.45) 70%, rgba(15, 23, 42, 0.55)) !important;
+    }
+    #btn-run {
+      background: radial-gradient(circle at 35% 30%, rgba(253, 186, 116, 0.48), rgba(234, 88, 12, 0.38) 72%, rgba(15, 23, 42, 0.5)) !important;
+    }
+    #btn-jump {
+      background: radial-gradient(circle at 35% 30%, rgba(186, 230, 253, 0.46), rgba(14, 165, 233, 0.35) 72%, rgba(15, 23, 42, 0.5)) !important;
+    }
+    #btn-skill-blink {
+      background: radial-gradient(circle at 35% 30%, rgba(125, 211, 252, 0.48), rgba(30, 64, 175, 0.45) 72%) !important;
+    }
+    #btn-skill-debuff {
+      background: radial-gradient(circle at 35% 30%, rgba(134, 239, 172, 0.42), rgba(22, 101, 52, 0.42) 72%) !important;
+    }
+    #btn-skill-burst {
+      background: radial-gradient(circle at 35% 30%, rgba(196, 181, 253, 0.46), rgba(67, 56, 202, 0.45) 72%) !important;
+    }
+    .action-btn.pressed, .moba-skill-mini:active, .moba-skill-mini.pressed {
+      transform: scale(0.92) !important;
+      filter: brightness(1.18) !important;
+    }
+
   </style>
 </head>
 <body>
@@ -920,6 +956,7 @@
 
       if (!isThrust) {
         slashes.push({
+          hand: 'left',
           x: player.x + dir * 24,
           y: player.y - 24,
           radius: 46,
@@ -934,6 +971,7 @@
         spawnDust(player.x + dir * 18, player.y, 'rgba(186, 230, 253, 0.85)', 5);
       } else {
         slashes.push({
+          hand: 'right',
           x: player.x + dir * 42,
           y: player.y - 22,
           radius: 86,
@@ -1106,106 +1144,49 @@
     function drawSlashes() {
       for (const s of slashes) {
         const p = 1 - s.life / s.maxLife;
-        const eased = 1 - Math.pow(1 - p, 2.4);
-        const alpha = Math.pow(Math.max(0, s.life / s.maxLife), 0.75);
-        const isLeft = s.hand === 'left';
+        const alpha = Math.pow(Math.max(0, s.life / s.maxLife), 0.72);
+        const isThrust = s.hand === 'right' || s.isArea;
 
         ctx.save();
         ctx.translate(s.x, s.y);
-        ctx.scale(s.facing, 1);
+        ctx.scale(s.facing || 1, 1);
         ctx.globalAlpha = alpha;
 
-        // Tangan kiri: sapuan turun diagonal; tangan kanan: sapuan naik menyilang lebih lebar
-        const startAng = isLeft ? -1.35 : 1.15;
-        const sweep = isLeft ? 2.15 : -2.45;
-        const curEnd = startAng + sweep * Math.min(1, eased * 1.25);
-        const r = (isLeft ? 32 : 38) + eased * 18;
+        if (!isThrust) {
+          // Combo 1: Tebasan tangan kiri melengkung tajam
+          const startAng = -1.25;
+          const endAng = startAng + 2.1 * Math.min(1, p * 1.4 + 0.25);
+          ctx.strokeStyle = s.color || '#7dd3fc';
+          ctx.lineWidth = 7;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 0, s.radius || 46, startAng, endAng);
+          ctx.stroke();
+        } else {
+          // Combo 2 / Area: Tusukan tangan kanan + gelombang tusukan (pierce cone)
+          const len = (s.radius || 86) * (0.45 + 0.65 * Math.min(1, p * 1.5));
+          const grad = ctx.createLinearGradient(-12, 0, len, 0);
+          grad.addColorStop(0, 'rgba(254, 240, 138, 0.15)');
+          grad.addColorStop(0.65, s.color || '#fef08a');
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0.95)');
 
-        ctx.strokeStyle = isLeft ? '#38bdf8' : '#fde047';
-        ctx.lineWidth = (1 - p * 0.65) * (isLeft ? 11 : 15);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(-10, isLeft ? -2 : 2, r, Math.min(startAng, curEnd), Math.max(startAng, curEnd));
-        ctx.stroke();
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(-8, -14);
+          ctx.lineTo(len, 0);
+          ctx.lineTo(-8, 14);
+          ctx.closePath();
+          ctx.fill();
 
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = (1 - p * 0.65) * 4.5;
-        ctx.beginPath();
-        ctx.arc(-10, isLeft ? -2 : 2, r + 2, Math.min(startAng, curEnd) + 0.1, Math.max(startAng, curEnd) - 0.08);
-        ctx.stroke();
-
+          // Cincin area di ujung tusukan
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(len * 0.62, 0, 26, 48, 0, -Math.PI * 0.48, Math.PI * 0.48);
+          ctx.stroke();
+        }
         ctx.restore();
       }
-    }
-
-    function getAttackCurve() {
-      if (player.attackTime <= 0) return { active: false, t: 0, angle: 0, lean: 0, bob: 0, leftAng: 0.35, rightAng: -0.25 };
-      const t = 1 - (player.attackTime / Math.max(0.01, player.attackDuration));
-      // Ease-in-out whip curve: tarik (0..0.28) -> tebas cepat (0.28..0.68) -> follow-through (0.68..1)
-      const curve = t < 0.28
-        ? -(t / 0.28) * 0.45
-        : t < 0.68
-          ? -0.45 + ((t - 0.28) / 0.40) * 1.45
-          : 1.0 - ((t - 0.68) / 0.32) * 1.0;
-      const isLeft = player.hand === 'left';
-      const sign = isLeft ? 1 : -1;
-      return {
-        active: true,
-        t,
-        angle: curve * 0.26 * sign,
-        lean: curve * 9,
-        bob: Math.sin(t * Math.PI) * (isLeft ? 3 : 5),
-        leftAng: isLeft ? curve * 1.65 : -0.35 - Math.sin(t * Math.PI) * 0.25,
-        rightAng: !isLeft ? -curve * 1.85 : 0.35 + Math.sin(t * Math.PI) * 0.2
-      };
-    }
-
-    function drawProceduralHero(x, y, depthScale, alpha = 1) {
-      const s = depthScale * (config.heroScale / 0.12) * 0.48;
-      const breath = player.state === 'idle' ? Math.sin(player.breathTime * 3.5) * 1.6 : 0;
-      const atk = getAttackCurve();
-      const dir = player.facing;
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.translate(x + (atk.active ? atk.lean * dir * 0.5 : 0), y - player.z + (atk.active ? atk.bob : 0));
-      ctx.scale(dir * s, s);
-      ctx.rotate(atk.active ? atk.angle : 0);
-
-      const swing = (player.state === 'walk' || player.state === 'run')
-        ? Math.sin(player.animTime * (player.state === 'run' ? 16 : 10)) * 10 : 0;
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(-10 + swing, -22, 8, 22);
-      ctx.fillRect(2 - swing, -22, 8, 22);
-
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath(); ctx.roundRect(-14, -56 + breath, 28, 36, 6); ctx.fill();
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
-
-      ctx.fillStyle = '#f1c27d';
-      ctx.beginPath(); ctx.arc(0, -68 + breath, 11, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath(); ctx.arc(-1, -72 + breath, 11, Math.PI, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#38bdf8'; ctx.fillRect(-6, -73 + breath, 14, 4);
-
-      // Lengan & belati kiri (belakang)
-      ctx.save();
-      ctx.translate(-12, -44 + breath);
-      ctx.rotate(atk.active ? atk.leftAng : 0.35);
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-18, 12); ctx.stroke();
-      ctx.restore();
-
-      // Lengan & belati kanan (depan)
-      ctx.save();
-      ctx.translate(12, -44 + breath);
-      ctx.rotate(atk.active ? atk.rightAng : -0.25);
-      ctx.strokeStyle = atk.active && player.hand === 'right' ? '#fde047' : '#7dd3fc';
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(24, 6); ctx.stroke();
-      ctx.restore();
-
-      ctx.restore();
     }
 
     function drawHero() {
@@ -1689,7 +1670,7 @@
       const nowSec = () => performance.now() / 1000;
 
       // Anchor Recall: kota = air mancur, hutan monster (nanti) = pintu masuk hutan
-      window.zoneAnchor = window.zoneAnchor || { zone: 'plaza', x: 800, y: 540 };
+      window.zoneAnchor = window.zoneAnchor || { zone: 'plaza', x: WORLD_W * 0.34, y: WORLD_H * 0.50 };
       function setRecallAnchor(zone, x, y) {
         window.zoneAnchor = { zone, x, y };
       }
@@ -1811,10 +1792,13 @@
         if (t < skillCd.recall) return;
         skillCd.recall = t + 3.0;
         if (typeof player !== 'undefined') {
-          const anchor = window.zoneAnchor || { x: 800, y: 540 };
+          const rawAnchor = window.zoneAnchor || { x: WORLD_W * 0.34, y: WORLD_H * 0.50 };
+          const safeAnchor = (typeof snapToBluePath === 'function')
+            ? snapToBluePath(rawAnchor.x, rawAnchor.y)
+            : { x: WORLD_W * 0.34, y: WORLD_H * 0.50 };
           if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(56, 189, 248, 0.85)', 10);
-          player.x = anchor.x;
-          player.y = anchor.y;
+          player.x = safeAnchor.x;
+          player.y = safeAnchor.y;
           player.z = 22;
           player.vz = 0;
           if (typeof particles !== 'undefined') {
