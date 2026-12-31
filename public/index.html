@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BYou Master - Modern City Plaza Arena v64</title>
+  <title>BYou Master - Modern City Plaza Arena v66</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -503,7 +503,7 @@
   
     /* Custom Sprite HUD (15011.png) */
     #joystick-base {
-      background: url('./hud-joystick.png?v=64') center/contain no-repeat !important;
+      background: url('./hud-joystick.png?v=66') center/contain no-repeat !important;
       border: none !important;
       box-shadow: none !important;
     }
@@ -520,29 +520,29 @@
     .skill-fill,
     #ult-fill-bar { display: none !important; }
     #btn-attack {
-      background: url('./hud-attack.png?v=64') center/contain no-repeat !important;
+      background: url('./hud-attack.png?v=66') center/contain no-repeat !important;
       width: 96px !important; height: 96px !important;
       right: 16px !important; bottom: 18px !important;
     }
     #btn-dash {
-      background: url('./hud-ultimate.png?v=64') center/contain no-repeat !important;
+      background: url('./hud-ultimate.png?v=66') center/contain no-repeat !important;
       width: 72px !important; height: 72px !important;
       right: 26px !important; bottom: 124px !important;
     }
     #btn-jump {
-      background: url('./hud-jump.png?v=64') center/contain no-repeat !important;
+      background: url('./hud-jump.png?v=66') center/contain no-repeat !important;
       width: 66px !important; height: 66px !important;
       right: 108px !important; bottom: 96px !important;
     }
     #btn-run {
-      background: url('./hud-blink.png?v=64') center/contain no-repeat !important;
+      background: url('./hud-blink.png?v=66') center/contain no-repeat !important;
       width: 64px !important; height: 64px !important;
       right: 118px !important; bottom: 20px !important;
     }
     #bottom-skill-bar { gap: 10px !important; bottom: 16px !important; }
-    #btn-skill-blink { background: url('./hud-double.png?v=64') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
-    #btn-skill-debuff { background: url('./hud-heal.png?v=64') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
-    #btn-skill-burst { background: url('./hud-recall.png?v=64') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-blink { background: url('./hud-double.png?v=66') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-debuff { background: url('./hud-heal.png?v=66') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-burst { background: url('./hud-recall.png?v=66') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
     /* Gunakan garis kuning bawaan gambar (Blink & Ultimate) dengan mask conic-gradient */
     .hud-cd-sweep {
       position: absolute;
@@ -615,7 +615,7 @@
 
     <div id="top-bar" style="pointer-events:none;">
       <div class="hud-group" style="gap:0;">
-        <div id="v64-lv-exp-hud" style="display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.88);border:1.5px solid rgba(251,191,36,0.8);padding:5px 12px 5px 6px;border-radius:999px;font-family:system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,0.45);">
+        <div id="v66-lv-exp-hud" style="display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.88);border:1.5px solid rgba(251,191,36,0.8);padding:5px 12px 5px 6px;border-radius:999px;font-family:system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,0.45);">
           <span id="v59-lv" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:900;font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap;">Lv. 5</span>
           <div style="width:128px;">
             <div style="display:flex;justify-content:space-between;font-size:9px;color:#e2e8f0;font-weight:700;margin-bottom:2px;">
@@ -754,7 +754,7 @@
     const spriteImg = new Image();
     spriteImg.onload = () => { spriteLoaded = true; };
     spriteImg.onerror = () => { spriteLoaded = false; };
-    spriteImg.src = './bayu-sprite.png?v=64';
+    spriteImg.src = './bayu-sprite.png?v=66';
 
     const config = {
       heroScale: 0.125,
@@ -842,7 +842,23 @@
       return false;
     }
 
-    function isWalkable(x, y) {
+        function isHutanWalkable(x, y) {
+      const nx = x / WORLD_W, ny = y / WORLD_H;
+      // Portal pojok kiri bawah
+      if (Math.hypot(x - 250, y - 805) <= 68) return true;
+      // Area tengah & jalan setapak utama
+      if (nx > 0.14 && nx < 0.88 && ny > 0.25 && ny < 0.94) {
+        // Blokir sungai kanan atas/tengah kecuali jembatan
+        const inRiver = (nx > 0.56 && nx < 0.96 && ny > 0.16 && ny < 0.68);
+        const onBridge = (nx > 0.63 && nx < 0.80 && ny > 0.26 && ny < 0.48);
+        if (inRiver && !onBridge) return false;
+        return true;
+      }
+      return false;
+    }
+
+function isWalkable(x, y) {
+      if (window.__currentMap === 'hutan') return isHutanWalkable(x, y);
       if (isForbiddenZone(x, y)) return false;
       const gx = Math.floor((x / WORLD_W) * NAV_COLS);
       const gy = Math.floor((y / WORLD_H) * NAV_ROWS);
@@ -1691,7 +1707,233 @@
         }
         ctx.restore();
       }
+      // === PORTAL EMAS BERPUTAR + SPAWN FX + MULTI-MAP (PLAZA <-> HUTAN) ===
+      if (!window.__portalState) {
+        window.__portalState = {
+          map: 'plaza', // 'plaza' | 'hutan'
+          plaza: { x: 1168, y: 346, rx: 46, ry: 25 },
+          hutan: { x: 250, y: 805, rx: 52, ry: 28 },
+          angle: 0,
+          pulse: 0,
+          cooldown: 0,
+          transition: 0,
+          pendingMap: null
+        };
+      }
+      if (!window.__spawnFx) window.__spawnFx = [];
+      {
+        const ps = window.__portalState;
+        const curMap = ps.map || 'plaza';
+        const cfg = ps[curMap] || ps.plaza;
+        ps.angle += dt * 1.45;
+        ps.pulse += dt * 3.1;
+        if (ps.cooldown > 0) ps.cooldown -= dt;
+
+        // Gambar area portal emas berputar + glow (ukuran & skala seragam dengan map kota)
+        ctx.save();
+        ctx.translate(cfg.x, cfg.y);
+
+        const glowPulse = 0.75 + Math.sin(ps.pulse) * 0.22;
+        const gBase = ctx.createRadialGradient(0, 0, 4, 0, 0, cfg.rx * 1.6);
+        gBase.addColorStop(0, `rgba(255, 245, 175, ${(0.62 * glowPulse).toFixed(3)})`);
+        gBase.addColorStop(0.55, `rgba(245, 180, 40, ${(0.34 * glowPulse).toFixed(3)})`);
+        gBase.addColorStop(1, 'rgba(217, 119, 6, 0)');
+        ctx.fillStyle = gBase;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, cfg.rx * 1.6, cfg.ry * 1.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.scale(1, cfg.ry / cfg.rx);
+
+        // Cincin luar emas berputar
+        ctx.save();
+        ctx.rotate(ps.angle);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.96)';
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 4;
+        ctx.setLineDash([14, 9]);
+        ctx.beginPath();
+        ctx.arc(0, 0, cfg.rx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Cincin tengah emas-krem berputar berlawanan arah
+        ctx.save();
+        ctx.rotate(-ps.angle * 1.35);
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.92)';
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([8, 10]);
+        ctx.beginPath();
+        ctx.arc(0, 0, cfg.rx * 0.72, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Cincin inti + runik
+        ctx.save();
+        ctx.rotate(ps.angle * 0.8);
+        ctx.strokeStyle = 'rgba(255, 251, 235, 0.9)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(0, 0, cfg.rx * 0.42, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let k = 0; k < 4; k++) {
+          const a = (Math.PI / 2) * k;
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * cfg.rx * 0.86, Math.sin(a) * cfg.rx * 0.86, 3.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        ctx.restore();
+
+        // Label kecil di atas portal
+        ctx.save();
+        const labelY = cfg.y - 40 + Math.sin(ps.pulse) * 3;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        const lbl = curMap === 'plaza' ? 'Portal Hutan' : 'Kembali ke Kota';
+        const tw = ctx.measureText(lbl).width + 14;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+        ctx.beginPath();
+        ctx.roundRect(cfg.x - tw / 2, labelY - 11, tw, 18, 9);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText(lbl, cfg.x, labelY + 2);
+        ctx.restore();
+
+        // Deteksi hero masuk ke lingkaran portal -> pindah map otomatis
+        if (typeof player !== 'undefined' && ps.cooldown <= 0 && !ps.pendingMap) {
+          const dx = (player.x - cfg.x) / (cfg.rx * 0.96);
+          const dy = (player.y - cfg.y) / (cfg.ry * 1.18);
+          if ((dx * dx + dy * dy) <= 1.0) {
+            ps.pendingMap = curMap === 'plaza' ? 'hutan' : 'plaza';
+            ps.cooldown = 1.6;
+          }
+        }
+
+        // Transisi fade + perpindahan map + efek spawn terbaik
+        if (ps.pendingMap) {
+          ps.transition += dt * 2.3;
+          if (ps.transition >= 1.0) {
+            ps.map = ps.pendingMap;
+            ps.pendingMap = null;
+            window.__currentMap = ps.map;
+            if (typeof bgImg !== 'undefined') {
+              bgImg.src = ps.map === 'hutan' ? './bg-hutan.jpg?v=66' : './bg-plaza.jpg?v=66';
+            }
+            // Posisi spawn yang aman di jalur utama tiap map
+            if (typeof player !== 'undefined') {
+              if (ps.map === 'hutan') {
+                player.x = 795;
+                player.y = 555;
+              } else {
+                player.x = ps.plaza.x - 86;
+                player.y = ps.plaza.y + 44;
+              }
+              // Spawn FX: cincin emas mengembang + pilar cahaya tipis + partikel kunang-kunang
+              window.__spawnFx.push({ type: 'pillar', x: player.x, y: player.y, life: 0, maxLife: 1.05 });
+              for (let r = 0; r < 2; r++) {
+                window.__spawnFx.push({ type: 'ring', x: player.x, y: player.y, delay: r * 0.16, life: 0, maxLife: 0.85, maxR: 72 + r * 26 });
+              }
+              for (let p = 0; p < 24; p++) {
+                const ang = (Math.PI * 2 * p) / 24 + Math.random() * 0.25;
+                const spd = 28 + Math.random() * 68;
+                window.__spawnFx.push({
+                  type: 'spark',
+                  x: player.x + Math.cos(ang) * 8,
+                  y: player.y + Math.sin(ang) * 4,
+                  vx: Math.cos(ang) * spd,
+                  vy: Math.sin(ang) * spd * 0.45 - (24 + Math.random() * 38),
+                  r: 2.2 + Math.random() * 2.8,
+                  life: 0,
+                  maxLife: 0.75 + Math.random() * 0.45
+                });
+              }
+            }
+            window.__mapToast = {
+              text: ps.map === 'hutan' ? 'Memasuki Area Hutan' : 'Kembali ke Alun-Alun Kota',
+              life: 2.3
+            };
+          }
+        } else if (ps.transition > 0) {
+          ps.transition = Math.max(0, ps.transition - dt * 2.0);
+        }
+
+        if (ps.transition > 0) {
+          ctx.save();
+          ctx.fillStyle = `rgba(11, 17, 32, ${Math.min(1, ps.transition).toFixed(3)})`;
+          ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+          ctx.restore();
+        }
+
+        if (window.__mapToast && window.__mapToast.life > 0) {
+          window.__mapToast.life -= dt;
+          ctx.save();
+          const a = Math.min(1, window.__mapToast.life);
+          ctx.globalAlpha = a;
+          ctx.font = 'bold 16px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          const msg = window.__mapToast.text;
+          const mw = ctx.measureText(msg).width + 32;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.beginPath();
+          ctx.roundRect(WORLD_W / 2 - mw / 2, 74, mw, 34, 17);
+          ctx.fill();
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = '#fde68a';
+          ctx.fillText(msg, WORLD_W / 2, 96);
+          ctx.restore();
+        }
+      }
       drawHero();
+
+      // Render efek spawn hero (pilar cahaya tipis, cincin emas, & percikan)
+      if (window.__spawnFx && window.__spawnFx.length > 0) {
+        for (let i = window.__spawnFx.length - 1; i >= 0; i--) {
+          const f = window.__spawnFx[i];
+          if (f.delay && f.delay > 0) { f.delay -= dt; continue; }
+          f.life += dt;
+          if (f.life >= f.maxLife) { window.__spawnFx.splice(i, 1); continue; }
+          const p = f.life / f.maxLife;
+          const fade = 1 - p;
+          ctx.save();
+          if (f.type === 'pillar') {
+            const g = ctx.createLinearGradient(f.x, f.y - 190, f.x, f.y + 10);
+            g.addColorStop(0, 'rgba(254, 240, 138, 0)');
+            g.addColorStop(0.55, `rgba(251, 191, 36, ${(0.26 * fade).toFixed(3)})`);
+            g.addColorStop(1, `rgba(255, 251, 235, ${(0.45 * fade).toFixed(3)})`);
+            ctx.fillStyle = g;
+            const wPillar = 34 * (0.65 + p * 0.65);
+            ctx.fillRect(f.x - wPillar / 2, f.y - 190, wPillar, 200);
+          } else if (f.type === 'ring') {
+            const rad = 10 + (f.maxR - 10) * (1 - Math.pow(1 - p, 2));
+            ctx.strokeStyle = `rgba(254, 240, 138, ${(0.75 * fade).toFixed(3)})`;
+            ctx.lineWidth = 3 * fade;
+            ctx.beginPath();
+            ctx.ellipse(f.x, f.y, rad, rad * 0.48, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            f.x += f.vx * dt;
+            f.y += f.vy * dt;
+            ctx.fillStyle = `rgba(254, 249, 195, ${(0.9 * fade).toFixed(3)})`;
+            ctx.shadowColor = '#fbbf24';
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r * (0.5 + 0.5 * fade), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
       // Render efek angin / debu / kabut asap tipis Ultimate
       if (window.__ultFx && window.__ultFx.length > 0) {
         for (let i = window.__ultFx.length - 1; i >= 0; i--) {
@@ -1980,7 +2222,7 @@
       if (!window.__ultVolleys) window.__ultVolleys = [];
       if (!window.__monsters) {
         const mImg = new Image();
-        mImg.src = './monster-sprite.png?v=64';
+        mImg.src = './monster-sprite.png?v=66';
         window.__monsterImg = mImg;
         window.__monsterImgLoaded = false;
         mImg.onload = () => { window.__monsterImgLoaded = true; }; mImg.onerror = () => { window.__monsterImgLoaded = false; };
