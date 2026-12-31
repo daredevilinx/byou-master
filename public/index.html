@@ -2,691 +2,2406 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BYou Master v54 - Prototype</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>BYou Master - Modern City Plaza Arena v54</title>
+  <link rel="manifest" href="./manifest.json" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      background: #111827; font-family: system-ui, -apple-system, sans-serif;
-      color: #fff;
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #090d16; color: #f1f5f9;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    canvas { display: block; width: 100vw; height: 100vh; }
 
-    /* HUD Level & EXP - Statis di pojok kiri atas */
-    #hud-top-left {
+    /* Root stage: pseudo-fullscreen landscape penuh (tahan banting di iframe/webview/HP) */
+    #game-shell {
       position: fixed;
-      top: max(12px, env(safe-area-inset-top));
-      left: max(12px, env(safe-area-inset-left));
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      z-index: 20;
-      background: rgba(17, 24, 39, 0.72);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      padding: 6px 12px 6px 8px;
-      border-radius: 999px;
-      backdrop-filter: blur(4px);
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      min-width: 100%;
+      min-height: 100%;
+      background: #090d16;
+      overflow: hidden;
+      z-index: 2147483647;
+      margin: 0;
+      padding: 0;
     }
-    #level-badge {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #111827;
-      font-weight: 800;
-      font-size: 13px;
-      min-width: 48px;
-      height: 28px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 8px;
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+
+    /* Saat layar portrait, rotasi otomatis 90 derajat ke landscape tanpa terpotong */
+    @media (orientation: portrait) {
+      #game-shell {
+        width: 100vh;
+        width: 100dvh;
+        height: 100vw;
+        min-width: 0;
+        min-height: 0;
+        top: 50%;
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        transform: translate(-50%, -50%) rotate(90deg);
+        transform-origin: center center;
+      }
     }
-    #exp-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      width: 150px;
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
     }
-    #exp-label {
+
+    /* Top HUD */
+    #top-bar {
+      position: absolute;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      right: max(14px, env(safe-area-inset-right));
       display: flex;
       justify-content: space-between;
-      font-size: 10px;
-      font-weight: 600;
-      color: #e5e7eb;
-      letter-spacing: 0.3px;
+      align-items: center;
+      pointer-events: none;
+      z-index: 20;
     }
-    #exp-bar-bg {
-      width: 100%;
-      height: 9px;
-      background: rgba(255, 255, 255, 0.16);
+    .hud-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      pointer-events: auto;
+    }
+    .badge-title {
+      background: rgba(15, 23, 42, 0.80);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #e0f2fe;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-live {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #38bdf8; box-shadow: 0 0 8px #38bdf8;
+    }
+    .hud-btn {
+      background: rgba(15, 23, 42, 0.35);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.1s, background 0.15s;
+    }
+    .hud-btn:active { transform: scale(0.95); }
+    .hud-btn.active {
+      background: rgba(14, 165, 233, 0.28);
+      border-color: #38bdf8;
+      color: #bae6fd;
+    }
+
+    /* Bar Stamina / Energi Dash */
+    #energy-wrap {
+      width: 82px;
+      height: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.4);
       border-radius: 999px;
       overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.12);
     }
-    #exp-bar-fill {
-      width: 0%;
+    #energy-bar {
+      width: 100%;
       height: 100%;
-      background: linear-gradient(90deg, #38bdf8, #818cf8);
-      border-radius: 999px;
-      transition: width 0.25s ease-out;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8, #7dd3fc);
+      transition: width 0.08s linear;
     }
 
-    /* Info versi & kontrol */
-    #hud-top-right {
-      position: fixed;
-      top: max(12px, env(safe-area-inset-top));
-      right: max(12px, env(safe-area-inset-right));
-      font-size: 11px;
-      color: #cbd5e1;
-      background: rgba(17, 24, 39, 0.65);
-      padding: 6px 10px;
+    /* Minimap */
+    #minimap-box {
+      position: absolute;
+      top: calc(max(10px, env(safe-area-inset-top)) + 36px);
+      left: max(14px, env(safe-area-inset-left));
+      width: 144px;
+      height: 81px;
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.45);
       border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.1);
+      overflow: hidden;
       z-index: 20;
-      text-align: right;
+      pointer-events: none;
+    }
+    #minimap-canvas { width: 100%; height: 100%; display: block; }
+
+    /* Controls: Joystick (Kiri) - gaya MOBA */
+    #joystick-zone {
+      position: absolute;
+      left: max(20px, env(safe-area-inset-left));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      width: 122px;
+      height: 122px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0.32) 100%);
+      border: 2px solid rgba(226, 232, 240, 0.32);
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.16);
+      touch-action: none;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #joystick-knob {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(56, 189, 248, 0.65), rgba(2, 132, 199, 0.45));
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.55);
+      pointer-events: none;
+      transform: translate(0, 0);
     }
 
-    /* Tombol Aksi Mobile */
-    #controls {
+    /* Tombol Fullscreen mengambang di pojok kanan atas */
+    #btn-fs-float {
       position: fixed;
-      bottom: max(16px, env(safe-area-inset-bottom));
-      right: max(16px, env(safe-area-inset-right));
-      display: flex;
-      gap: 12px;
-      z-index: 20;
-    }
-    .btn {
-      width: 68px; height: 68px;
-      border-radius: 50%;
-      border: 2px solid rgba(251, 191, 36, 0.8);
-      background: radial-gradient(circle at 30% 30%, rgba(245, 158, 11, 0.45), rgba(17, 24, 39, 0.85));
-      color: #fff;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      z-index: 2147483647;
+      background: rgba(15, 23, 42, 0.82);
+      color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 9px;
       font-weight: 800;
-      font-size: 12px;
+      letter-spacing: 0.5px;
       cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    #btn-fs-float.is-fs {
+      display: none;
+    }
+
+    /* Skill kecil di tengah bawah (BLINK, DEBUFF, BURST) */
+    #bottom-skill-bar {
+      position: absolute;
+      left: 50%;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 25;
+      pointer-events: auto;
+    }
+    .moba-skill-mini {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(250, 204, 21, 0.72);
+      background: radial-gradient(circle at 30% 28%, rgba(168, 85, 247, 0.42), rgba(15, 23, 42, 0.76));
+      color: #f8fafc;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      transition: transform 0.08s ease, border-color 0.12s ease;
+    }
+    #btn-skill-debuff { border-color: #38bdf8; }
+    #btn-skill-burst {
+      border-color: #facc15;
+      background: radial-gradient(circle at 30% 28%, rgba(234, 179, 8, 0.48), rgba(69, 26, 3, 0.78));
+    }
+    .moba-skill-mini {
+      position: relative;
+      overflow: hidden;
+    }
+    .skill-fill {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 100%;
+      background: linear-gradient(to top, rgba(34, 197, 94, 0.55), rgba(74, 222, 128, 0.22));
+      pointer-events: none;
+      transition: height 0.1s linear;
+      z-index: 0;
+    }
+    .moba-skill-mini svg {
+      position: relative;
+      z-index: 1;
+      width: 20px;
+      height: 20px;
+    }
+    .btn-label { display: none !important; }
+    #btn-fs-float { font-size: 0; padding: 6px 8px; }
+    #btn-fs-float::before {
+      content: "⛶";
+      font-size: 14px;
+      line-height: 1;
+    }
+    .moba-skill-mini:active, .moba-skill-mini.pressed {
+      transform: scale(0.88);
+      border-color: #ffffff;
+    }
+
+    /* Controls: Radial Arc Action Cluster (LOMPAT, DASH, LARI melingkar di SERANG) */
+    #action-zone {
+      position: absolute;
+      right: max(14px, env(safe-area-inset-right));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      width: 218px;
+      height: 214px;
+      pointer-events: none;
+      z-index: 25;
+    }
+    .action-btn {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: rgba(10, 15, 28, 0.22);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 9px;
+      letter-spacing: 0.6px;
+      touch-action: none;
+      pointer-events: auto;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
-      touch-action: manipulation;
+      gap: 2px;
+      padding: 0;
+      overflow: visible;
+      box-shadow: inset 0 1px 4px rgba(255,255,255,0.18), 0 4px 12px rgba(0,0,0,0.28);
+      transition: transform 0.08s ease, box-shadow 0.12s ease, border-color 0.12s ease, background 0.12s ease;
     }
-    .btn:active { transform: scale(0.93); }
-    .btn-small {
-      width: 52px; height: 52px; font-size: 10px;
-      border-color: rgba(56, 189, 248, 0.7);
-      background: rgba(17, 24, 39, 0.8);
-      align-self: flex-end;
+    .action-btn svg.btn-icon {
+      width: 24px;
+      height: 24px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+      pointer-events: none;
+    }
+    .action-btn span.btn-label {
+      pointer-events: none;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+      line-height: 1;
+    }
+    .cd-ring {
+      position: absolute;
+      inset: -4px;
+      width: calc(100% + 8px);
+      height: calc(100% + 8px);
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+    .cd-ring circle {
+      fill: none;
+      stroke-width: 3.5;
+      stroke-linecap: round;
     }
 
-    /* Virtual D-Pad */
-    #dpad {
-      position: fixed;
-      bottom: max(16px, env(safe-area-inset-bottom));
-      left: max(16px, env(safe-area-inset-left));
-      display: grid;
-      grid-template-columns: repeat(3, 44px);
-      grid-template-rows: repeat(3, 44px);
-      gap: 4px;
-      z-index: 20;
+    /* Tombol Utama: SERANG (Belati Energi - Emas/Merah Sci-Fi) */
+    #btn-attack {
+      right: 8px;
+      bottom: 8px;
+      width: 88px;
+      height: 88px;
+      font-size: 10px;
+      background: radial-gradient(circle at 32% 28%, rgba(245, 158, 11, 0.32) 0%, rgba(220, 38, 38, 0.22) 60%, rgba(69, 10, 10, 0.16) 100%);
+      border-color: #fde047;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.55), inset 0 2px 8px rgba(254, 240, 138, 0.45), 0 8px 22px rgba(0,0,0,0.68);
     }
-    .dpad-btn {
-      background: rgba(17, 24, 39, 0.65);
-      border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 10px;
+    #btn-attack svg.btn-icon { width: 34px; height: 34px; color: #fef9c3; }
+    #btn-attack .cd-ring circle { stroke: #fde047; }
+
+    /* Busur Melingkar: LOMPAT (Atas), DASH (Tengah), LARI (Kiri Bawah) */
+    #btn-jump {
+      right: 112px;
+      bottom: 10px;
+      width: 54px;
+      height: 54px;
+      background: radial-gradient(circle at 32% 28%, rgba(2, 132, 199, 0.26) 0%, rgba(15, 23, 42, 0.16) 85%);
+      border-color: #38bdf8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45), inset 0 1px 5px rgba(186, 230, 253, 0.35), 0 6px 16px rgba(0,0,0,0.58);
+    }
+    #btn-jump svg.btn-icon { color: #bae6fd; }
+
+    #btn-dash {
+      right: 34px;
+      bottom: 116px;
+      width: 54px;
+      height: 54px;
+      background: radial-gradient(circle at 32% 28%, rgba(8, 145, 178, 0.26) 0%, rgba(8, 47, 73, 0.16) 85%);
+      border-color: #22d3ee;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.48), inset 0 1px 5px rgba(165, 243, 252, 0.35), 0 6px 16px rgba(0,0,0,0.58);
+    }
+    #btn-dash svg.btn-icon { color: #a5f3fc; }
+    #btn-dash .cd-ring circle { stroke: #22d3ee; }
+
+    #btn-run {
+      right: 104px;
+      bottom: 78px;
+      width: 54px;
+      height: 54px;
+      background: radial-gradient(circle at 32% 28%, rgba(234, 88, 12, 0.26) 0%, rgba(28, 25, 23, 0.16) 85%);
+      border-color: #fb923c;
+      box-shadow: 0 0 14px rgba(249, 115, 22, 0.45), inset 0 1px 5px rgba(254, 215, 170, 0.35), 0 6px 16px rgba(0,0,0,0.58);
+    }
+    #btn-run svg.btn-icon { color: #fed7aa; }
+
+    .action-btn.pressed {
+      transform: scale(0.88);
+      filter: brightness(1.3);
+      border-color: #ffffff !important;
+    }
+    .action-btn.cooldown {
+      opacity: 0.62;
+      filter: saturate(0.35);
+    }
+
+    /* Drawer Pengaturan */
+    #settings-drawer {
+      position: absolute;
+      top: 48px;
+      right: 12px;
+      width: 260px;
+      max-height: calc(100% - 66px);
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 14px;
+      padding: 12px;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      display: none;
+      font-size: 12px;
+    }
+    #settings-drawer.open { display: block; }
+    .drawer-row { margin-bottom: 10px; }
+    .drawer-row label { display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1; }
+    .drawer-row input[type="range"] { width: 100%; accent-color: #38bdf8; }
+    .drawer-row input[type="file"] { width: 100%; font-size: 11px; color: #e2e8f0; }
+    .drawer-check { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #e2e8f0; }
+    .small-hint { font-size: 10px; color: #94a3b8; line-height: 1.4; margin-top: 6px; }
+  
+    .action-btn, .moba-skill-mini, .hud-btn, #btn-fs-float {
+      background: rgba(248, 250, 252, 0.22) !important;
+      backdrop-filter: blur(10px) saturate(135%) !important;
+      -webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.58) !important;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+      color: #f8fafc !important;
+    }
+    #btn-attack {
+      background: linear-gradient(145deg, rgba(254, 243, 199, 0.42), rgba(251, 191, 36, 0.26)) !important;
+      border-color: rgba(254, 240, 138, 0.85) !important;
+    }
+    #btn-dash {
+      background: linear-gradient(145deg, rgba(224, 242, 254, 0.38), rgba(167, 139, 250, 0.24)) !important;
+      border-color: rgba(224, 231, 255, 0.82) !important;
+    }
+    #btn-run { background: rgba(240, 249, 255, 0.24) !important; }
+    #btn-jump { background: rgba(248, 250, 252, 0.22) !important; }
+    #btn-skill-blink { background: rgba(186, 230, 253, 0.26) !important; }
+    #btn-skill-debuff { background: rgba(220, 252, 231, 0.24) !important; }
+    #btn-skill-burst { background: rgba(254, 249, 195, 0.26) !important; }
+    .skill-fill { background: linear-gradient(to top, rgba(52, 211, 153, 0.48), rgba(167, 243, 208, 0.18)) !important; }
+    .action-btn.pressed, .moba-skill-mini:active, .moba-skill-mini.pressed {
+      transform: scale(0.94) !important;
+      background: rgba(255, 255, 255, 0.42) !important;
+    }
+
+  
+    /* MOBA Gold-Rimmed HUD inspired by reference */
+    .action-btn, .moba-skill-mini {
+      border-radius: 999px !important;
+      border: 2.5px solid rgba(245, 198, 82, 0.92) !important;
+      box-shadow:
+        0 0 0 2px rgba(15, 23, 42, 0.35),
+        0 10px 22px rgba(2, 6, 23, 0.32),
+        inset 0 2px 6px rgba(255, 255, 255, 0.45) !important;
+    }
+    #btn-attack {
+      background: radial-gradient(circle at 35% 30%, rgba(254, 240, 138, 0.55), rgba(217, 119, 6, 0.42) 68%, rgba(15, 23, 42, 0.55)) !important;
+    }
+    #btn-dash {
+      background: radial-gradient(circle at 35% 30%, rgba(125, 211, 252, 0.52), rgba(37, 99, 235, 0.45) 70%, rgba(15, 23, 42, 0.55)) !important;
+    }
+    #btn-run {
+      background: radial-gradient(circle at 35% 30%, rgba(253, 186, 116, 0.48), rgba(234, 88, 12, 0.38) 72%, rgba(15, 23, 42, 0.5)) !important;
+    }
+    #btn-jump {
+      background: radial-gradient(circle at 35% 30%, rgba(186, 230, 253, 0.46), rgba(14, 165, 233, 0.35) 72%, rgba(15, 23, 42, 0.5)) !important;
+    }
+    #btn-skill-blink {
+      background: radial-gradient(circle at 35% 30%, rgba(125, 211, 252, 0.48), rgba(30, 64, 175, 0.45) 72%) !important;
+    }
+    #btn-skill-debuff {
+      background: radial-gradient(circle at 35% 30%, rgba(134, 239, 172, 0.42), rgba(22, 101, 52, 0.42) 72%) !important;
+    }
+    #btn-skill-burst {
+      background: radial-gradient(circle at 35% 30%, rgba(196, 181, 253, 0.46), rgba(67, 56, 202, 0.45) 72%) !important;
+    }
+    .action-btn.pressed, .moba-skill-mini:active, .moba-skill-mini.pressed {
+      transform: scale(0.92) !important;
+      filter: brightness(1.18) !important;
+    }
+
+  
+    /* MOBA Skill Cluster (inspired by reference) */
+    #action-zone {
+      transform: scale(0.96);
+      transform-origin: bottom right;
+    }
+    .action-btn, .moba-skill-mini {
+      border-radius: 999px !important;
+      border: 2.5px solid rgba(250, 204, 21, 0.92) !important;
+      box-shadow:
+        0 0 0 2px rgba(15, 23, 42, 0.45),
+        0 10px 24px rgba(2, 6, 23, 0.36),
+        inset 0 2px 8px rgba(255, 255, 255, 0.45) !important;
+    }
+    #btn-attack {
+      background: radial-gradient(circle at 35% 30%, rgba(254, 240, 138, 0.58), rgba(217, 119, 6, 0.48) 68%, rgba(15, 23, 42, 0.62)) !important;
+    }
+    #btn-dash {
+      background: radial-gradient(circle at 35% 30%, rgba(196, 181, 253, 0.58), rgba(109, 40, 217, 0.52) 70%, rgba(15, 23, 42, 0.62)) !important;
+    }
+    #btn-run {
+      background: radial-gradient(circle at 35% 30%, rgba(125, 211, 252, 0.52), rgba(2, 132, 199, 0.46) 72%, rgba(15, 23, 42, 0.58)) !important;
+    }
+    #btn-jump {
+      background: radial-gradient(circle at 35% 30%, rgba(253, 186, 116, 0.50), rgba(194, 65, 12, 0.44) 72%, rgba(15, 23, 42, 0.58)) !important;
+    }
+    #btn-skill-blink {
+      background: radial-gradient(circle at 35% 30%, rgba(125, 211, 252, 0.52), rgba(30, 64, 175, 0.52) 72%) !important;
+    }
+    #btn-skill-debuff {
+      background: radial-gradient(circle at 35% 30%, rgba(134, 239, 172, 0.48), rgba(21, 128, 61, 0.52) 72%) !important;
+    }
+    #btn-skill-burst {
+      background: radial-gradient(circle at 35% 30%, rgba(196, 181, 253, 0.50), rgba(67, 56, 202, 0.52) 72%) !important;
+    }
+
+  
+    /* Custom Sprite HUD (15011.png) */
+    #joystick-base {
+      background: url('./hud-joystick.png?v=54') center/contain no-repeat !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    #joystick-stick { opacity: 0.35; }
+    .action-btn, .moba-skill-mini {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+    }
+    .action-btn svg.btn-icon,
+    .action-btn svg.cd-ring,
+    .moba-skill-mini svg,
+    .skill-fill,
+    #ult-fill-bar { display: none !important; }
+    #btn-attack {
+      background: url('./hud-attack.png?v=54') center/contain no-repeat !important;
+      width: 96px !important; height: 96px !important;
+      right: 16px !important; bottom: 18px !important;
+    }
+    #btn-dash {
+      background: url('./hud-ultimate.png?v=54') center/contain no-repeat !important;
+      width: 72px !important; height: 72px !important;
+      right: 26px !important; bottom: 124px !important;
+    }
+    #btn-jump {
+      background: url('./hud-jump.png?v=54') center/contain no-repeat !important;
+      width: 66px !important; height: 66px !important;
+      right: 108px !important; bottom: 96px !important;
+    }
+    #btn-run {
+      background: url('./hud-blink.png?v=54') center/contain no-repeat !important;
+      width: 64px !important; height: 64px !important;
+      right: 118px !important; bottom: 20px !important;
+    }
+    #bottom-skill-bar { gap: 10px !important; bottom: 16px !important; }
+    #btn-skill-blink { background: url('./hud-double.png?v=54') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-debuff { background: url('./hud-heal.png?v=54') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-burst { background: url('./hud-recall.png?v=54') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    /* Gunakan garis kuning bawaan gambar (Blink & Ultimate) dengan mask conic-gradient */
+    .hud-cd-sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 3;
+      background: transparent;
+      transition: background 0.1s linear;
+    }
+    /* Indikator pengisian jelas untuk 3 tombol bawah (Double, Heal, Recall) */
+    .mini-cd-wrap {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .mini-cd-fill {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 0%;
+      transition: height 0.12s linear;
+      opacity: 0.52;
+    }
+    .mini-cd-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
       color: #fff;
-      font-size: 16px;
-      display: flex; align-items: center; justify-content: center;
-      touch-action: manipulation;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+      pointer-events: none;
+      z-index: 4;
     }
-    .dpad-btn:active { background: rgba(245, 158, 11, 0.45); }
-    .empty { background: transparent; border: none; pointer-events: none; }
+    .hud-cd-ring {
+      position: absolute; inset: -2px;
+      width: calc(100% + 4px); height: calc(100% + 4px);
+      pointer-events: none; transform: rotate(-90deg); z-index: 4;
+    }
+    .hud-cd-ring circle { fill: none; stroke-width: 4; stroke-linecap: round; }
+
   </style>
 </head>
 <body>
-  <!-- HUD Level & EXP Statis Pojok Kiri Atas -->
-  <div id="hud-top-left">
-    <div id="level-badge">Lv. 1</div>
-    <div id="exp-wrap">
-      <div id="exp-label">
-        <span>EXP</span>
-        <span id="exp-text">0 / 100</span>
+  <script>
+  window.addEventListener('error', (e) => {
+    if (document.getElementById('byou-err-box')) return;
+    const box = document.createElement('pre');
+    box.id = 'byou-err-box';
+    box.style.cssText = 'position:fixed;inset:52px 12px auto 12px;z-index:2147483647;pointer-events:none;background:#450a0a;color:#fecaca;border:1px solid #f87171;padding:10px;border-radius:10px;font-size:11px;white-space:pre-wrap;font-family:monospace;';
+    box.textContent = 'JS ERROR: ' + (e.message || e.type) + (e.lineno ? ' (line ' + e.lineno + ')' : '');
+    (document.body || document.documentElement).appendChild(box);
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    if (document.getElementById('byou-err-box')) return;
+    const box = document.createElement('pre');
+    box.id = 'byou-err-box';
+    box.style.cssText = 'position:fixed;inset:52px 12px auto 12px;z-index:2147483647;pointer-events:none;background:#450a0a;color:#fecaca;border:1px solid #f87171;padding:10px;border-radius:10px;font-size:11px;white-space:pre-wrap;font-family:monospace;';
+    box.textContent = 'PROMISE ERROR: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason));
+    (document.body || document.documentElement).appendChild(box);
+  });
+</script>
+<div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <div id="top-bar">
+      <div class="hud-group">
+        <div class="badge-title">
+          <span class="dot-live"></span>
+          BYou Master
+        </div>
+        <div id="state-pill" class="badge-title" style="border-color:rgba(148,163,184,0.3); color:#bae6fd;">
+          DIAM
+        </div>
+        <div id="energy-wrap" title="Energi Dash">
+          <div id="energy-bar"></div>
+        </div>
       </div>
-      <div id="exp-bar-bg">
-        <div id="exp-bar-fill"></div>
+
+      <div class="hud-group" style="margin-right: 88px;">
+        <button id="btn-navmesh" class="hud-btn" title="Lihat Batas Area Jalan & Air">Area Jalan</button>
       </div>
     </div>
-  </div>
 
-  <div id="hud-top-right">
-    <div><strong>BYou Master</strong> v54</div>
-    <div>WASD / Panah • Spasi: Kombo</div>
-  </div>
+    <div id="minimap-box">
+      <canvas id="minimap-canvas" width="144" height="81"></canvas>
+    </div>
 
-  <div id="dpad">
-    <div class="empty"></div>
-    <button class="dpad-btn" data-dir="up">▲</button>
-    <div class="empty"></div>
-    <button class="dpad-btn" data-dir="left">◀</button>
-    <div class="empty"></div>
-    <button class="dpad-btn" data-dir="right">▶</button>
-    <div class="empty"></div>
-    <button class="dpad-btn" data-dir="down">▼</button>
-    <div class="empty"></div>
-  </div>
+    <div id="joystick-zone">
+      <div id="joystick-knob"></div>
+    </div>
 
-  <div id="controls">
-    <button class="btn btn-small" id="btn-reset">RESET</button>
-    <button class="btn" id="btn-attack">HIT<br><span id="combo-ind" style="font-size:9px;color:#fcd34d;">1/2</span></button>
-  </div>
+    <div id="action-zone">
+      <button id="btn-run" class="action-btn" aria-label="Lari">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+          <path d="m7 21 3-6 2.5 2L14 21"/>
+          <path d="M16 11l-3-2-4 1-2 3"/>
+          <path d="M4 13H2M5 9H3"/>
+        </svg>
+      </button>
 
-  <canvas id="gameCanvas"></canvas>
+      <button id="btn-dash" class="action-btn" aria-label="Ultimate">
+        <svg class="cd-ring" viewBox="0 0 100 100">
+          <circle id="dash-cd-circle" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="0"></circle>
+        </svg>
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 3 2.7 5.6L21 9.5l-4.5 4.3 1.1 6.2L12 17l-5.6 3 1.1-6.2L3 9.5l6.3-.9Z" fill="currentColor" fill-opacity="0.28"/>
+          <circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>
+        </svg>
+      </button>
+
+      <button id="btn-jump" class="action-btn" aria-label="Lompat">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 19V5"/>
+          <path d="m5 12 7-7 7 7"/>
+          <path d="M8 19h8"/>
+        </svg>
+      </button>
+
+
+      <button id="btn-attack" class="action-btn" aria-label="Serang">
+        <svg class="cd-ring" viewBox="0 0 100 100">
+          <circle id="atk-cd-circle" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="0"></circle>
+        </svg>
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 17.5 3 6V3h3l11.5 11.5"/>
+          <path d="M13 19l6-6"/>
+          <path d="M16 16l4 4"/>
+          <path d="M19 21l2-2"/>
+          <path d="M9.5 17.5 21 6V3h-3L6.5 14.5"/>
+          <path d="M11 19l-6-6"/>
+          <path d="M8 16l-4 4"/>
+        </svg>
+      </button>
+    </div>
+    <div id="bottom-skill-bar" aria-label="Skill Bar">
+      <button id="btn-skill-blink" class="moba-skill-mini" aria-label="Blink">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"/>
+          <path d="m13 6 6 6-6 6"/>
+          <circle cx="5" cy="12" r="2" fill="currentColor"/>
+        </svg>
+      </button>
+      <button id="btn-skill-debuff" class="moba-skill-mini" aria-label="Heal">
+        <span id="heal-fill-bar" class="skill-fill" style="height:100%;"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+      <button id="btn-skill-burst" class="moba-skill-mini" aria-label="Recall">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5 12 3l9 7.5"/>
+          <path d="M5 9.5V20h14V9.5"/>
+          <path d="M10 20v-6h4v6"/>
+        </svg>
+      </button>
+    </div>
+    <button id="btn-fs-float" type="button" aria-label="Layar Penuh">FULLSCREEN</button>
+  </div>
 
   <script>
-    const VERSION = "v54";
-    const STORAGE_KEY = "byou_master_state_v54";
+    const shell = document.getElementById('game-shell');
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const miniCanvas = document.getElementById('minimap-canvas');
+    const mctx = miniCanvas.getContext('2d');
 
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
+    const statePill = document.getElementById('state-pill');
+    const energyBar = document.getElementById('energy-bar');
+    const btnNavmesh = document.getElementById('btn-navmesh');
+    const btnSettings = document.getElementById('btn-settings');
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    const drawer = document.getElementById('settings-drawer');
 
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resize);
-    resize();
+    // UI sliders
+    const inpScale = document.getElementById('inp-scale');
+    const valScale = document.getElementById('val-scale');
+    const inpZoom = document.getElementById('inp-zoom');
+    const valZoom = document.getElementById('val-zoom');
+    const inpWalkFps = document.getElementById('inp-walkfps');
+    const valWalkFps = document.getElementById('val-walkfps');
+    const inpRunFps = document.getElementById('inp-runfps');
+    const valRunFps = document.getElementById('val-runfps');
+    const inpFlip = document.getElementById('inp-flip');
+    const fileBg = document.getElementById('file-bg');
+    const fileSprite = document.getElementById('file-sprite');
 
-    // State persistensi localStorage
-    let playerState = { level: 1, exp: 0, expToNext: 100, skin: "indonesian_skin" };
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) playerState = { ...playerState, ...JSON.parse(saved) };
-    } catch (e) {}
+    // World Logical Resolution (16:9 Modern City Plaza)
+    const WORLD_W = 1600;
+    const WORLD_H = 900;
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(playerState)); } catch (e) {}
-    }
+    // Asset Loading
+    let bgLoaded = false;
+    const bgImg = new Image();
+    bgImg.onload = () => { bgLoaded = true; };
+    bgImg.src = './bg-plaza.jpg';
+    bgImg.onerror = () => { bgLoaded = false; };
 
-    const levelBadge = document.getElementById("level-badge");
-    const expText = document.getElementById("exp-text");
-    const expFill = document.getElementById("exp-bar-fill");
-    const comboInd = document.getElementById("combo-ind");
+    let spriteLoaded = false;
+    const spriteImg = new Image();
+    spriteImg.onload = () => { spriteLoaded = true; };
+    spriteImg.onerror = () => { spriteLoaded = false; };
+    spriteImg.src = './bayu-sprite.png?v=54';
 
-    function updateHud() {
-      levelBadge.textContent = "Lv. " + playerState.level;
-      expText.textContent = `${playerState.exp} / ${playerState.expToNext}`;
-      const pct = Math.min(100, (playerState.exp / playerState.expToNext) * 100);
-      expFill.style.width = pct + "%";
-    }
-    updateHud();
+    const config = {
+      heroScale: 0.125,
+      camZoom: 1.0,
+      walkFps: 7,
+      runFps: 12,
+      flipSprite: false,
+      showNavmesh: false,
+      cols: 4,
+      rows: 3
+    };
 
-    function gainExp(amount) {
-      playerState.exp += amount;
-      while (playerState.exp >= playerState.expToNext) {
-        playerState.exp -= playerState.expToNext;
-        playerState.level += 1;
-        playerState.expToNext = Math.round(playerState.expToNext * 1.25);
+    function applyAutoLayoutTuning() {
+      const { w: vw, h: vh } = getViewportSize();
+      const aspect = vw / Math.max(1, vh);
+      if (aspect < 1.35) {
+        config.camZoom = 1.24;
+        config.heroScale = 0.122;
+      } else if (aspect < 1.75) {
+        config.camZoom = 1.16;
+        config.heroScale = 0.142;
+      } else {
+        config.camZoom = 1.08;
+        config.heroScale = 0.162;
       }
-      saveState();
-      updateHud();
     }
 
-    // Konfigurasi Skala Keseluruhan (diperbesar tanpa ubah NAV_MASK)
-    const CONFIG = {
-      worldW: 1200,
-      worldH: 800,
-      cameraZoom: 1.22,
-      heroScale: 1.35,
-      mobScale: 1.32,
-      comboWindowMs: 650,
-    };
+    // Navmesh grid presisi mengikuti jaringan koridor merah/biru + plaza (eksklusi air mancur & kanal)
+    const NAV_COLS = 80;
+    const NAV_ROWS = 45;
+    const NAV_MASK = [
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000111100000000000000000000000000000000000000',
+      '00000000000000000000100000000000000000111100000000000000000100000000000000000000',
+      '00000000000000000000111000000000000001111100000000000000011100000000000000000000',
+      '00000000000000000001111110000000000111111111000000000001111100000000000000000000',
+      '00000000000000000000111111110000011111111111111000000111111100000000000000000000',
+      '00000000000000000000011111111111111111111111111111111111111000000000000000000000',
+      '00000000000000000000011111111111111111111111111111111111111000000000000000000000',
+      '00000000000000000000011111111111111111111111111111111111111000000000000000000000',
+      '00000000000000000000011111111111111111000011111111111111111111000000000000000000',
+      '00000000000000000011111111111111111100000000111111111111111111111000000001110000',
+      '00000000000000011111111111111111111100000000111111111111111111111111000111000000',
+      '00000000000001110000111111111111111100000000111111111111111111111111111000000000',
+      '00000000000111000000001111111111111100000000111111111111111111111111111000000000',
+      '00000000001111000000000011111111111110000001111111111111111111100000010000000000',
+      '00000000001111000000000000111111111111111111111111111111111110000000010000000000',
+      '00000000011111000000000000111111111111111111111111111111111000000000000000000000',
+      '00000000001110000000000000111111111111111111111111111111111000000000000000000000',
+      '00000000000010000000000001111111111111111111111111111111111000000000000000000000',
+      '00000000000000000000001111111111100011111111100011111111111000000000000000000000',
+      '00000000000000000000111111111100000000000000000000011111111111000000000000000000',
+      '00000000000000000011111111100000000000000000000000000001111111111000000000000000',
+      '00000000000000011111111110000000000000000000000000000000001111110000000000000000',
+      '00000000000001111111110000000000000000000000000000000000000001100000100000000000',
+      '00000000000011111111000000000000000000000000000000000000000000000000000000000000',
+      '00000000000111111100000000000000000000000000000000000000000000000000000000000000',
+      '00000000001111111000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000111100000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+      '00000000000000000000000000000000000000000000000000000000000000000000000000000000'
+    ];
+    const FOUNTAIN = { cx: 0.50, cy: 0.565, rx: 0.052, ry: 0.065 };
 
-    // Hero
-    const hero = {
-      x: 420,
-      y: 420,
-      radius: 16, // NAV_MASK / hit-box tetap
-      speed: 210,
-      facing: 0, // radian
-      spinAngle: 0,
-      comboStep: 0, // 0 = siap hit 1, 1 = baru hit 1 (siap hit 2)
-      comboTimer: 0,
-      attackType: null, // 'left_slash' | 'right_thrust_spin'
-      attackProgress: 0,
-      attackDuration: 0.28,
-      lungeX: 0,
-      lungeY: 0,
-    };
-
-    // Air Mancur di pusat kota
-    const fountain = { x: 420, y: 270, r: 44 };
-    const fountainParticles = [];
-    for (let i = 0; i < 28; i++) {
-      fountainParticles.push(spawnFountainParticle(true));
+    function isForbiddenZone(x, y) {
+      const nx = x / WORLD_W, ny = y / WORLD_H;
+      const fdx = (nx - FOUNTAIN.cx) / FOUNTAIN.rx;
+      const fdy = (ny - FOUNTAIN.cy) / FOUNTAIN.ry;
+      return (fdx * fdx + fdy * fdy) <= 1.0;
     }
-    function spawnFountainParticle(randLife = false) {
-      const angle = Math.random() * Math.PI * 2;
-      const spd = 25 + Math.random() * 45;
+
+    function isWalkable(x, y) {
+      if (isForbiddenZone(x, y)) return false;
+      const gx = Math.floor((x / WORLD_W) * NAV_COLS);
+      const gy = Math.floor((y / WORLD_H) * NAV_ROWS);
+      if (gy < 0 || gy >= NAV_ROWS || gx < 0 || gx >= NAV_COLS) return false;
+      return NAV_MASK[gy][gx] === '1';
+    }
+
+    function snapToBluePath(x, y) {
+      if (isWalkable(x, y)) return { x, y };
+      let bestX = WORLD_W * 0.50, bestY = WORLD_H * 0.43, bestD = Infinity;
+      for (let gy = 0; gy < NAV_ROWS; gy++) {
+        for (let gx = 0; gx < NAV_COLS; gx++) {
+          if (NAV_MASK[gy][gx] !== '1') continue;
+          const px = ((gx + 0.5) / NAV_COLS) * WORLD_W;
+          const py = ((gy + 0.5) / NAV_ROWS) * WORLD_H;
+          if (isForbiddenZone(px, py)) continue;
+          const d = Math.hypot(x - px, y - py);
+          if (d < bestD) { bestD = d; bestX = px; bestY = py; }
+        }
+      }
+      return { x: bestX, y: bestY };
+    }
+
+    // Player & Combat State
+    const floatingTexts = [];
+    let respawnInvuln = 0;
+    const BASE_SPAWN = { x: WORLD_W * 0.36, y: WORLD_H * 0.60 };
+
+    function pushFloatingText(x, y, text, color = '#fff', scale = 1) {
+      floatingTexts.push({ x, y, text, color, life: 0.95, maxLife: 0.95, scale });
+    }
+
+    const player = {
+      x: WORLD_W * 0.34,
+      y: WORLD_H * 0.50,
+      z: 0,
+      vz: 0,
+      facing: 1,
+      state: 'idle',
+      frame: 0,
+      animTime: 0,
+      breathTime: 0,
+      dashTime: 0,
+      dashCooldown: 0,
+      dashDirX: 1,
+      dashDirY: 0,
+      attackTime: 0,
+      attackDuration: 0.34,
+      attackCooldown: 0,
+      combo: 0, // 0 = tangan kiri (slash 1), 1 = tangan kanan (slash 2)
+      comboWindow: 0,
+      hand: 'left',
+      energy: 100,
+      level: 5,
+      ultLevel: 3
+    };
+
+    const particles = [];
+    const ghosts = [];
+    const slashes = [];
+
+    function spawnDust(x, y, color = 'rgba(226,232,240,0.65)', count = 2) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: x + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 6,
+          vx: (Math.random() - 0.5) * 35,
+          vy: -10 - Math.random() * 25,
+          life: 0.32 + Math.random() * 0.18,
+          maxLife: 0.5,
+          size: 3 + Math.random() * 3,
+          color
+        });
+      }
+    }
+
+    // Camera
+    const cam = { x: player.x, y: player.y };
+
+    // Input State
+    const keys = new Set();
+    let joyVec = { x: 0, y: 0 };
+    let holdRun = false;
+    let isFullscreen = false;
+
+    function getViewportSize() {
+      const isPortrait = window.matchMedia('(orientation: portrait)').matches;
+      const rect = shell.getBoundingClientRect();
+      return isPortrait
+        ? { w: window.innerHeight, h: window.innerWidth }
+        : { w: rect.width || window.innerWidth, h: rect.height || window.innerHeight };
+    }
+
+    function resizeCanvas() {
+      const { w, h } = getViewportSize();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(w * dpr));
+      canvas.height = Math.max(1, Math.floor(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      applyAutoLayoutTuning();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+    resizeCanvas();
+
+    // Virtual Joystick
+    const joyZone = document.getElementById('joystick-zone');
+    const joyKnob = document.getElementById('joystick-knob');
+    let joyActiveId = null;
+
+    function updateJoystickFromClient(clientX, clientY) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      if (window.matchMedia('(orientation: portrait)').matches) {
+        const rx = dy;
+        const ry = -dx;
+        dx = rx;
+        dy = ry;
+      }
+      const maxR = 40;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyVec.x = dist > 6 ? dx / maxR : 0;
+      joyVec.y = dist > 6 ? dy / maxR : 0;
+    }
+
+    joyZone.addEventListener('pointerdown', (e) => {
+      joyActiveId = e.pointerId;
+      joyZone.setPointerCapture(e.pointerId);
+      updateJoystickFromClient(e.clientX, e.clientY);
+    });
+    joyZone.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== joyActiveId) return;
+      updateJoystickFromClient(e.clientX, e.clientY);
+    });
+    function resetJoystick(e) {
+      if (e.pointerId !== joyActiveId) return;
+      joyActiveId = null; joyVec.x = 0; joyVec.y = 0;
+      joyKnob.style.transform = 'translate(0, 0)';
+    }
+    joyZone.addEventListener('pointerup', resetJoystick);
+    joyZone.addEventListener('pointercancel', resetJoystick);
+
+    // Action Buttons
+    const btnAttack = document.getElementById('btn-attack');
+    const btnDash = document.getElementById('btn-dash');
+    const btnRun = document.getElementById('btn-run');
+    const btnJump = document.getElementById('btn-jump');
+
+    function setRunHold(val) {
+      holdRun = val;
+      btnRun.classList.toggle('pressed', val);
+    }
+    btnRun.addEventListener('pointerdown', (e) => { e.preventDefault(); setRunHold(true); });
+    btnRun.addEventListener('pointerup', () => setRunHold(false));
+    btnRun.addEventListener('pointercancel', () => setRunHold(false));
+    btnRun.addEventListener('pointerleave', () => setRunHold(false));
+
+    function triggerJump() {
+      if (player.z <= 0.1) {
+        player.vz = 420;
+        spawnDust(player.x, player.y, 'rgba(186,230,253,0.75)', 6);
+        btnJump.classList.add('pressed');
+        setTimeout(() => btnJump.classList.remove('pressed'), 150);
+      }
+    }
+    btnJump.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerJump(); });
+
+    function triggerDash() {
+      if (player.dashCooldown > 0 || player.energy < 30) return;
+      let dx = joyVec.x, dy = joyVec.y;
+      if (keys.has('w') || keys.has('arrowup')) dy -= 1;
+      if (keys.has('s') || keys.has('arrowdown')) dy += 1;
+      if (keys.has('a') || keys.has('arrowleft')) dx -= 1;
+      if (keys.has('d') || keys.has('arrowright')) dx += 1;
+      const mag = Math.hypot(dx, dy);
+      if (mag < 0.05) { dx = player.facing; dy = 0; }
+      else { dx /= mag; dy /= mag; }
+
+      player.dashDirX = dx;
+      player.dashDirY = dy * 0.72;
+      player.facing = dx >= 0 ? 1 : -1;
+      player.dashTime = 0.20;
+      player.dashCooldown = 0.85;
+      player.energy = Math.max(0, player.energy - 35);
+      spawnDust(player.x, player.y, 'rgba(56,189,248,0.85)', 8);
+      btnDash.classList.add('pressed');
+      setTimeout(() => btnDash.classList.remove('pressed'), 150);
+    }
+    btnDash.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerDash(); });
+    if (typeof btnAttack !== 'undefined' && btnAttack) {
+      const onAtk = (e) => {
+        e.preventDefault();
+        btnAttack.classList.add('pressed');
+        triggerAttack();
+        setTimeout(() => btnAttack.classList.remove('pressed'), 140);
+      };
+      btnAttack.addEventListener('pointerdown', onAtk);
+    }
+
+    function triggerAttack() {
+      if (player.attackCooldown > 0) return;
+      const isThrust = player.combo === 1;
+      player.hand = isThrust ? 'right' : 'left';
+      player.state = 'attack';
+      player.attackDuration = isThrust ? 0.38 : 0.24;
+      player.attackTime = player.attackDuration;
+      player.attackCooldown = isThrust ? 0.34 : 0.18;
+      player.comboWindow = 1.25;
+
+      const dir = player.facing;
+      const lunge = isThrust ? 34 : 14;
+      const nx = clamp(player.x + dir * lunge, 24, WORLD_W - 24);
+      if (isWalkable(nx, player.y)) player.x = nx;
+
+      if (!isThrust) {
+        slashes.push({
+          hand: 'left',
+          x: player.x + dir * 24,
+          y: player.y - 24,
+          radius: 46,
+          startAngle: -0.75,
+          endAngle: 0.55,
+          life: 0.18,
+          maxLife: 0.18,
+          color: '#7dd3fc',
+          isArea: false,
+          facing: dir
+        });
+        spawnDust(player.x + dir * 18, player.y, 'rgba(186, 230, 253, 0.85)', 5);
+      } else {
+        slashes.push({
+          hand: 'right',
+          x: player.x + dir * 42,
+          y: player.y - 22,
+          radius: 86,
+          startAngle: -0.32,
+          endAngle: 0.32,
+          life: 0.28,
+          maxLife: 0.28,
+          color: '#fef08a',
+          isArea: true,
+          facing: dir
+        });
+        particles.push({
+          x: player.x + dir * 34,
+          y: player.y - 12,
+          vx: 0, vy: 0,
+          radius: 10,
+          maxRadius: 96,
+          life: 0.34,
+          maxLife: 0.34,
+          type: 'ring',
+          color: 'rgba(253, 224, 71, 0.92)'
+        });
+        spawnDust(player.x + dir * 32, player.y, 'rgba(254, 240, 138, 0.9)', 9);
+      }
+
+      player.combo = isThrust ? 0 : 1;
+    }
+    function nudgeMobileViewport() {
+      try { window.scrollTo(0, 1); } catch (_) {}
+      resizeCanvas();
+    }
+    function tryAutoFullscreen() {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen;
+      if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+        try {
+          const res = req.call(el);
+          if (res && typeof res.catch === 'function') res.catch(() => {});
+        } catch (_) {}
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        try {
+          const lockRes = screen.orientation.lock('landscape');
+          if (lockRes && typeof lockRes.catch === 'function') lockRes.catch(() => {});
+        } catch (_) {}
+      }
+    }
+    window.addEventListener('load', () => setTimeout(nudgeMobileViewport, 80));
+    window.addEventListener('pointerdown', () => {
+      tryAutoFullscreen();
+      nudgeMobileViewport();
+    }, { once: true });
+    setTimeout(tryAutoFullscreen, 250);
+    function drawFallbackBackground() {
+      const g = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+      g.addColorStop(0, '#bae6fd'); g.addColorStop(0.35, '#dbeafe'); g.addColorStop(1, '#1e3a5f');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(0, WORLD_H * 0.72, WORLD_W, WORLD_H * 0.28);
+
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath(); ctx.ellipse(260, 260, 320, 140, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(1340, 260, 340, 150, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(580, 140, 440, 230);
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(800, 140, 110, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#0ea5e9'; ctx.fillRect(745, 220, 110, 150);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(140, 240, 250, 200);
+      ctx.fillRect(1210, 240, 250, 200);
+
+      drawNavMaskPolys(ctx, '#cbd5e1', '#94a3b8', 4);
+
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.ellipse(WORLD_W * FOUNTAIN.cx, WORLD_H * FOUNTAIN.cy, WORLD_W * FOUNTAIN.rx, WORLD_H * FOUNTAIN.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.ellipse(WORLD_W * FOUNTAIN.cx, WORLD_H * FOUNTAIN.cy, WORLD_W * FOUNTAIN.rx * 0.80, WORLD_H * FOUNTAIN.ry * 0.76, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // v54: Riak & percikan air mancur hidup (mengikuti FOUNTAIN)
+      const fcx = WORLD_W * FOUNTAIN.cx;
+      const fcy = WORLD_H * FOUNTAIN.cy;
+      const frx = WORLD_W * FOUNTAIN.rx * 0.78;
+      const fry = WORLD_H * FOUNTAIN.ry * 0.74;
+      const tNow = performance.now() * 0.001;
+      for (let r = 0; r < 2; r++) {
+        const phase = (tNow * 0.65 + r * 0.5) % 1;
+        ctx.save();
+        ctx.strokeStyle = `rgba(224, 242, 254, ${(1 - phase) * 0.55})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(fcx, fcy, frx * (0.2 + phase * 0.8), fry * (0.2 + phase * 0.8), 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2 + tNow * 0.9;
+        const life = (tNow * 1.15 + i * 0.17) % 1;
+        const rad = life * frx * 0.72;
+        const px = fcx + Math.cos(ang) * rad;
+        const py = fcy - 10 + Math.sin(ang) * (rad * 0.55) - Math.sin(life * Math.PI) * 26;
+        ctx.fillStyle = `rgba(240, 249, 255, ${(1 - life) * 0.85})`;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.2 + (1 - life) * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawNavMaskPolys(ctx, fillStyle, strokeStyle, lineWidth) {
+      if (typeof NAV_MASK === 'undefined') return;
+      ctx.save();
+      const cw = WORLD_W / NAV_COLS;
+      const ch = WORLD_H / NAV_ROWS;
+      ctx.fillStyle = fillStyle;
+      for (let gy = 0; gy < NAV_ROWS; gy++) {
+        for (let gx = 0; gx < NAV_COLS; gx++) {
+          if (NAV_MASK[gy][gx] === '1') {
+            ctx.fillRect(gx * cw, gy * ch, cw + 0.6, ch + 0.6);
+          }
+        }
+      }
+      if (strokeStyle) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lineWidth || 2;
+        ctx.strokeRect(0, WORLD_H * 0.14, WORLD_W, WORLD_H * 0.82);
+      }
+      ctx.restore();
+    }
+
+    function drawNavmeshOverlay() {
+      ctx.save();
+      drawNavMaskPolys(ctx, 'rgba(34, 197, 94, 0.25)', '#4ade80', 3);
+      WATER_ZONES.forEach(wz => {
+        ctx.beginPath();
+        wz.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x * WORLD_W, p.y * WORLD_H);
+          else ctx.lineTo(p.x * WORLD_W, p.y * WORLD_H);
+        });
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.28)'; ctx.fill();
+        ctx.strokeStyle = '#f87171'; ctx.lineWidth = 2; ctx.stroke();
+      });
+      ctx.beginPath();
+      ctx.ellipse(WORLD_W * FOUNTAIN.cx, WORLD_H * FOUNTAIN.cy, WORLD_W * FOUNTAIN.rx, WORLD_H * FOUNTAIN.ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.38)'; ctx.fill();
+      ctx.strokeStyle = '#f87171'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawMinimap() {
+      const mw = miniCanvas.width, mh = miniCanvas.height;
+      mctx.clearRect(0, 0, mw, mh);
+
+      if (bgLoaded) {
+        mctx.drawImage(bgImg, 0, 0, mw, mh);
+        mctx.fillStyle = 'rgba(9, 13, 22, 0.25)';
+        mctx.fillRect(0, 0, mw, mh);
+      } else {
+        mctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        mctx.fillRect(0, 0, mw, mh);
+      }
+
+      mctx.strokeStyle = 'rgba(74, 222, 128, 0.75)';
+      mctx.lineWidth = 1;
+      if (typeof NAV_MASK !== 'undefined') {
+        const cw = mw / NAV_COLS;
+        const ch = mh / NAV_ROWS;
+        mctx.fillStyle = 'rgba(74, 222, 128, 0.28)';
+        for (let gy = 0; gy < NAV_ROWS; gy++) {
+          for (let gx = 0; gx < NAV_COLS; gx++) {
+            if (NAV_MASK[gy][gx] === '1') {
+              mctx.fillRect(gx * cw, gy * ch, cw + 0.5, ch + 0.5);
+            }
+          }
+        }
+      }
+
+      const { w: vw, h: vh } = getViewportSize();
+      const baseScale = Math.max(vw / WORLD_W, vh / WORLD_H);
+      const scale = baseScale * config.camZoom;
+      const halfViewW = (vw / 2) / scale;
+      const halfViewH = (vh / 2) / scale;
+      const clampedX = Math.max(halfViewW, Math.min(WORLD_W - halfViewW, cam.x));
+      const clampedY = Math.max(halfViewH, Math.min(WORLD_H - halfViewH, cam.y));
+      const vx = ((clampedX - halfViewW) / WORLD_W) * mw;
+      const vy = ((clampedY - halfViewH) / WORLD_H) * mh;
+      const vwMini = ((halfViewW * 2) / WORLD_W) * mw;
+      const vhMini = ((halfViewH * 2) / WORLD_H) * mh;
+      mctx.strokeStyle = 'rgba(253, 224, 71, 0.9)';
+      mctx.lineWidth = 1.2;
+      mctx.strokeRect(vx, vy, vwMini, vhMini);
+
+      mctx.fillStyle = '#38bdf8';
+      mctx.beginPath();
+      mctx.arc((player.x / WORLD_W) * mw, (player.y / WORLD_H) * mh, 3.4, 0, Math.PI * 2);
+      mctx.fill();
+      mctx.strokeStyle = '#fff'; mctx.lineWidth = 1.1; mctx.stroke();
+    }
+
+    function drawSlashes() {
+      for (const s of slashes) {
+        const p = 1 - s.life / s.maxLife;
+        const alpha = Math.pow(Math.max(0, s.life / s.maxLife), 0.72);
+        const isThrust = s.hand === 'right' || s.isArea;
+
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.scale(s.facing || 1, 1);
+        ctx.globalAlpha = alpha;
+
+        if (!isThrust) {
+          // Combo 1: Tebasan tangan kiri melengkung tajam
+          const startAng = -1.25;
+          const endAng = startAng + 2.1 * Math.min(1, p * 1.4 + 0.25);
+          ctx.strokeStyle = s.color || '#7dd3fc';
+          ctx.lineWidth = 7;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 0, s.radius || 46, startAng, endAng);
+          ctx.stroke();
+        } else {
+          // Combo 2 / Area: Tusukan tangan kanan + gelombang tusukan (pierce cone)
+          const len = (s.radius || 86) * (0.45 + 0.65 * Math.min(1, p * 1.5));
+          const grad = ctx.createLinearGradient(-12, 0, len, 0);
+          grad.addColorStop(0, 'rgba(254, 240, 138, 0.15)');
+          grad.addColorStop(0.65, s.color || '#fef08a');
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0.95)');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(-8, -14);
+          ctx.lineTo(len, 0);
+          ctx.lineTo(-8, 14);
+          ctx.closePath();
+          ctx.fill();
+
+          // Cincin area di ujung tusukan
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(len * 0.62, 0, 26, 48, 0, -Math.PI * 0.48, Math.PI * 0.48);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawProceduralHero(x, y, scale = 1, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.roundRect(-14, -52, 28, 36, 8); ctx.fill();
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.arc(0, -64, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function getAttackCurve() {
+      if (!player || player.attackTime <= 0 || !player.attackDuration) {
+        return { active: false, t: 0, angle: 0, lean: 0, bob: 0 };
+      }
+      const t = Math.max(0, Math.min(1, 1 - (player.attackTime / player.attackDuration)));
+      const swing = Math.sin(t * Math.PI);
+      const isRight = player.hand === 'right';
       return {
-        x: fountain.x,
-        y: fountain.y - 16,
-        vx: Math.cos(angle) * spd,
-        vy: -55 - Math.random() * 45,
-        life: randLife ? Math.random() : 0,
-        maxLife: 0.7 + Math.random() * 0.4,
-        size: 2.2 + Math.random() * 2.5,
+        active: true,
+        t,
+        angle: isRight ? swing * 0.24 : -swing * 0.16,
+        lean: isRight ? swing * 22 : swing * 12,
+        bob: -swing * 6
       };
     }
 
-    // Sungai (area horizontal di bagian bawah-tengah peta)
-    const river = { x: 0, y: 560, w: 1200, h: 120 };
-    const bridge = { x: 360, y: 550, w: 120, h: 140 };
-    const sparkles = Array.from({ length: 24 }, () => ({
-      x: Math.random() * river.w,
-      y: river.y + 12 + Math.random() * (river.h - 24),
-      phase: Math.random() * Math.PI * 2,
-      size: 2 + Math.random() * 2.5,
-    }));
-
-    // Monsters
-    let monsters = [
-      { x: 560, y: 390, hp: 60, maxHp: 60, r: 16, hitFlash: 0 },
-      { x: 260, y: 450, hp: 60, maxHp: 60, r: 16, hitFlash: 0 },
-      { x: 640, y: 290, hp: 80, maxHp: 80, r: 18, hitFlash: 0 },
-    ];
-
-    function triggerAttack() {
-      if (hero.attackType) return; // tunggu animasi selesai sedikit
-      if (hero.comboStep === 1 && hero.comboTimer > 0) {
-        // Hit 2: Tangan kanan menusuk dan berputar
-        hero.attackType = "right_thrust_spin";
-        hero.attackDuration = 0.42;
-        hero.attackProgress = 0;
-        hero.comboStep = 0;
-        hero.comboTimer = 0;
-        comboInd.textContent = "1/2";
-      } else {
-        // Hit 1: Tangan kiri tebas sekali
-        hero.attackType = "left_slash";
-        hero.attackDuration = 0.24;
-        hero.attackProgress = 0;
-        hero.comboStep = 1;
-        hero.comboTimer = CONFIG.comboWindowMs / 1000;
-        comboInd.textContent = "2/2";
-      }
-      hero.lungeX = Math.cos(hero.facing) * 14;
-      hero.lungeY = Math.sin(hero.facing) * 14;
-      checkHitMonsters();
-    }
-
-    function checkHitMonsters() {
-      const range = hero.attackType === "right_thrust_spin" ? 86 : 74;
-      const dmg = hero.attackType === "right_thrust_spin" ? 30 : 20;
-      monsters.forEach((m) => {
-        if (m.hp <= 0) return;
-        const dx = m.x - hero.x;
-        const dy = m.y - hero.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist <= range + m.r) {
-          m.hp -= dmg;
-          m.hitFlash = 0.16;
-          if (m.hp <= 0) {
-            gainExp(35);
-            setTimeout(() => {
-              m.hp = m.maxHp;
-              m.x = 200 + Math.random() * 520;
-              m.y = 260 + Math.random() * 250;
-            }, 1200);
-          } else {
-            gainExp(8);
-          }
+    function drawHero() {
+      for (const gh of ghosts) {
+        if (spriteLoaded) {
+          const cw = spriteImg.width / config.cols;
+          const ch = spriteImg.height / config.rows;
+          const drawW = cw * config.heroScale * gh.scale;
+          const drawH = ch * config.heroScale * gh.scale;
+          ctx.save();
+          ctx.globalAlpha = gh.alpha * 0.45;
+          ctx.translate(gh.x, gh.y - gh.z);
+          ctx.scale(config.flipSprite ? -gh.facing : gh.facing, 1);
+          ctx.drawImage(spriteImg, gh.col * cw + 2, gh.row * ch + 2, cw - 4, ch - 4, -drawW / 2, -drawH + 10, drawW, drawH);
+          ctx.restore();
+        } else {
+          drawProceduralHero(gh.x, gh.y, gh.scale, gh.alpha * 0.45);
         }
-      });
+      }
+
+      const depthScale = 0.72 + (player.y / WORLD_H) * 0.45;
+      const shadowScale = Math.max(0.45, 1 - player.z / 180) * depthScale;
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(player.x, player.y, 26 * shadowScale * (config.heroScale / 0.15) * 0.65, 10 * shadowScale * (config.heroScale / 0.15) * 0.65, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (spriteLoaded) {
+        const cw = spriteImg.width / config.cols;
+        const ch = spriteImg.height / config.rows;
+        const inset = 2;
+        const row = player.state === 'jump' ? 2 : (player.state === 'run' || player.state === 'dash' || player.state === 'attack') ? 1 : 0;
+        const col = player.state === 'idle' ? 0 : player.frame % config.cols;
+        const breathY = player.state === 'idle' ? Math.sin(player.breathTime * 3.2) * 2.5 : 0;
+        const atk = getAttackCurve();
+        const atkTilt = atk.active ? atk.angle * player.facing : 0;
+        const atkShiftX = atk.active ? atk.lean * player.facing * 0.65 : 0;
+        const atkSquash = atk.active ? 1 + Math.sin(atk.t * Math.PI) * 0.08 : 1;
+        const drawW = cw * config.heroScale * depthScale;
+        const drawH = ch * config.heroScale * depthScale;
+        const flipFactor = config.flipSprite ? -player.facing : player.facing;
+
+        ctx.save();
+        ctx.translate(player.x + atkShiftX, player.y - player.z + breathY + (atk.active ? atk.bob * 0.6 : 0));
+        ctx.rotate(atkTilt);
+        ctx.scale(flipFactor * atkSquash, 2 - atkSquash);
+        ctx.drawImage(spriteImg, col * cw + inset, row * ch + inset, cw - inset * 2, ch - inset * 2, -drawW / 2, -drawH + 10, drawW, drawH);
+        if (player.state === 'attack' && player.hand === 'right' && atk.active) {
+          const spin = atk.t * Math.PI * 2;
+          ctx.save();
+          ctx.translate(0, -drawH * 0.42);
+          ctx.rotate(spin);
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.moveTo(drawW * 0.18, -3);
+          ctx.lineTo(drawW * 0.62, 0);
+          ctx.lineTo(drawW * 0.18, 3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      } else {
+        drawProceduralHero(player.x, player.y, depthScale, 1);
+      }
     }
 
-    // Input
-    const keys = {};
-    window.addEventListener("keydown", (e) => {
-      keys[e.key.toLowerCase()] = true;
-      if (e.code === "Space") {
-        e.preventDefault();
-        triggerAttack();
+    function moveWithClamp(dx, dy) {
+      const steps = 8;
+      const sx = dx / steps;
+      const sy = dy / steps;
+      for (let i = 0; i < steps; i++) {
+        const tx = clamp(player.x + sx, 16, WORLD_W - 16);
+        const ty = clamp(player.y + sy, WORLD_H * 0.33, WORLD_H * 0.97);
+        if (isWalkable(tx, ty)) {
+          player.x = tx; player.y = ty;
+        } else if (isWalkable(tx, player.y)) {
+          player.x = tx;
+        } else if (isWalkable(player.x, ty)) {
+          player.y = ty;
+        } else {
+          break;
+        }
       }
-    });
-    window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
-
-    document.getElementById("btn-attack").addEventListener("click", triggerAttack);
-    document.getElementById("btn-reset").addEventListener("click", () => {
-      playerState = { level: 1, exp: 0, expToNext: 100, skin: "indonesian_skin" };
-      saveState();
-      updateHud();
-    });
-
-    const dpadState = { up: false, down: false, left: false, right: false };
-    document.querySelectorAll(".dpad-btn").forEach((btn) => {
-      const dir = btn.dataset.dir;
-      const on = (e) => { e.preventDefault(); dpadState[dir] = true; };
-      const off = (e) => { e.preventDefault(); dpadState[dir] = false; };
-      btn.addEventListener("touchstart", on);
-      btn.addEventListener("touchend", off);
-      btn.addEventListener("mousedown", on);
-      btn.addEventListener("mouseup", off);
-      btn.addEventListener("mouseleave", off);
-    });
-
-    function isBlocked(nx, ny) {
-      // Batas dunia
-      if (nx < 24 || ny < 24 || nx > CONFIG.worldW - 24 || ny > CONFIG.worldH - 24) return true;
-      // Air mancur solid
-      if (Math.hypot(nx - fountain.x, ny - fountain.y) < fountain.r + hero.radius * 0.6) return true;
-      // Sungai solid kecuali di jembatan
-      if (ny > river.y && ny < river.y + river.h) {
-        const onBridge = nx >= bridge.x && nx <= bridge.x + bridge.w;
-        if (!onBridge) return true;
-      }
-      return false;
     }
 
     let lastTime = performance.now();
-    let worldTime = 0;
-
-    function update(dt) {
-      worldTime += dt;
-
-      let mx = 0, my = 0;
-      if (keys["w"] || keys["arrowup"] || dpadState.up) my -= 1;
-      if (keys["s"] || keys["arrowdown"] || dpadState.down) my += 1;
-      if (keys["a"] || keys["arrowleft"] || dpadState.left) mx -= 1;
-      if (keys["d"] || keys["arrowright"] || dpadState.right) mx += 1;
-
-      if (mx !== 0 || my !== 0) {
-        const len = Math.hypot(mx, my);
-        mx /= len; my /= len;
-        hero.facing = Math.atan2(my, mx);
-        const nx = hero.x + mx * hero.speed * dt;
-        const ny = hero.y + my * hero.speed * dt;
-        if (!isBlocked(nx, hero.y)) hero.x = nx;
-        if (!isBlocked(hero.x, ny)) hero.y = ny;
-      }
-
-      // Lunge halus saat serang
-      if (Math.hypot(hero.lungeX, hero.lungeY) > 0.5) {
-        const nx = hero.x + hero.lungeX * dt * 8;
-        const ny = hero.y + hero.lungeY * dt * 8;
-        if (!isBlocked(nx, hero.y)) hero.x = nx;
-        if (!isBlocked(hero.x, ny)) hero.y = ny;
-        hero.lungeX *= 0.82;
-        hero.lungeY *= 0.82;
-      }
-
-      // Timer kombo
-      if (hero.comboTimer > 0) {
-        hero.comboTimer -= dt;
-        if (hero.comboTimer <= 0 && !hero.attackType) {
-          hero.comboStep = 0;
-          comboInd.textContent = "1/2";
-        }
-      }
-
-      // Animasi serang
-      if (hero.attackType) {
-        hero.attackProgress += dt / hero.attackDuration;
-        if (hero.attackType === "right_thrust_spin") {
-          hero.spinAngle = hero.attackProgress * Math.PI * 2;
-        }
-        if (hero.attackProgress >= 1) {
-          hero.attackType = null;
-          hero.attackProgress = 0;
-          hero.spinAngle = 0;
-        }
-      }
-
-      // Update partikel air mancur
-      for (let i = 0; i < fountainParticles.length; i++) {
-        const p = fountainParticles[i];
-        p.life += dt;
-        p.vy += 170 * dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        if (p.life >= p.maxLife) {
-          fountainParticles[i] = spawnFountainParticle(false);
-        }
-      }
-
-      // Hit flash monster
-      monsters.forEach((m) => {
-        if (m.hitFlash > 0) m.hitFlash -= dt;
-      });
-    }
-
-    function drawRiver() {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(river.x, river.y, river.w, river.h);
-      ctx.clip();
-
-      const grad = ctx.createLinearGradient(0, river.y, 0, river.y + river.h);
-      grad.addColorStop(0, "#0e7490");
-      grad.addColorStop(0.5, "#0284c7");
-      grad.addColorStop(1, "#0e7490");
-      ctx.fillStyle = grad;
-      ctx.fillRect(river.x, river.y, river.w, river.h);
-
-      // Garis arus mengalir
-      ctx.strokeStyle = "rgba(224, 242, 254, 0.32)";
-      ctx.lineWidth = 3;
-      const offset = (worldTime * 48) % 120;
-      for (let y = river.y + 18; y < river.y + river.h - 10; y += 26) {
-        for (let x = -120; x < river.w + 120; x += 120) {
-          ctx.beginPath();
-          ctx.moveTo(x + offset, y);
-          ctx.quadraticCurveTo(x + offset + 30, y - 6, x + offset + 60, y);
-          ctx.stroke();
-        }
-      }
-
-      // Kilau permukaan
-      sparkles.forEach((s) => {
-        const alpha = 0.25 + 0.55 * Math.abs(Math.sin(worldTime * 2.5 + s.phase));
-        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.ellipse((s.x + worldTime * 22) % river.w, s.y, s.size * 1.8, s.size * 0.7, 0, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      ctx.restore();
-
-      // Jembatan kayu
-      ctx.fillStyle = "#78350f";
-      ctx.fillRect(bridge.x, bridge.y, bridge.w, bridge.h);
-      ctx.strokeStyle = "#451a03";
-      ctx.lineWidth = 2;
-      for (let y = bridge.y + 10; y < bridge.y + bridge.h; y += 14) {
-        ctx.beginPath();
-        ctx.moveTo(bridge.x, y);
-        ctx.lineTo(bridge.x + bridge.w, y);
-        ctx.stroke();
-      }
-      ctx.strokeStyle = "#b45309";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(bridge.x, bridge.y, bridge.w, bridge.h);
-    }
-
-    function drawFountain() {
-      // Kolam
-      ctx.fillStyle = "#475569";
-      ctx.beginPath();
-      ctx.arc(fountain.x, fountain.y, fountain.r + 8, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#0ea5e9";
-      ctx.beginPath();
-      ctx.arc(fountain.x, fountain.y, fountain.r, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Riak air mengembang
-      for (let i = 0; i < 2; i++) {
-        const t = ((worldTime * 0.7) + i * 0.5) % 1;
-        ctx.strokeStyle = `rgba(224, 242, 254, ${(1 - t) * 0.65})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(fountain.x, fountain.y, 12 + t * (fountain.r - 14), 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // Tiang tengah
-      ctx.fillStyle = "#94a3b8";
-      ctx.beginPath();
-      ctx.arc(fountain.x, fountain.y, 12, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#e2e8f0";
-      ctx.beginPath();
-      ctx.arc(fountain.x, fountain.y - 10, 7, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Partikel percikan
-      fountainParticles.forEach((p) => {
-        const a = Math.max(0, 1 - p.life / p.maxLife);
-        ctx.fillStyle = `rgba(224, 242, 254, ${a.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-
-    function drawMonsters() {
-      monsters.forEach((m) => {
-        if (m.hp <= 0) return;
-        const s = CONFIG.mobScale;
-        ctx.save();
-        ctx.translate(m.x, m.y);
-
-        // Bayangan
-        ctx.fillStyle = "rgba(0,0,0,0.28)";
-        ctx.beginPath();
-        ctx.ellipse(0, 16 * s, 14 * s, 6 * s, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Badan monster (diperbesar sesuai mobScale)
-        ctx.fillStyle = m.hitFlash > 0 ? "#fef08a" : "#dc2626";
-        ctx.beginPath();
-        ctx.arc(0, 0, m.r * s, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#7f1d1d";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Mata
-        ctx.fillStyle = "#fff";
-        ctx.fillRect(-6 * s, -4 * s, 4 * s, 4 * s);
-        ctx.fillRect(2 * s, -4 * s, 4 * s, 4 * s);
-
-        // HP bar kecil
-        const bw = 36 * s;
-        ctx.fillStyle = "rgba(0,0,0,0.5)";
-        ctx.fillRect(-bw / 2, -28 * s, bw, 5);
-        ctx.fillStyle = "#ef4444";
-        ctx.fillRect(-bw / 2, -28 * s, bw * (m.hp / m.maxHp), 5);
-
-        ctx.restore();
-      });
-    }
-
-    function drawHero() {
-      const s = CONFIG.heroScale;
-      ctx.save();
-      ctx.translate(hero.x, hero.y);
-
-      // Bayangan
-      ctx.fillStyle = "rgba(0,0,0,0.32)";
-      ctx.beginPath();
-      ctx.ellipse(0, 16 * s, 14 * s, 6 * s, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Rotasi hero + spin untuk hit 2
-      ctx.rotate(hero.facing + hero.spinAngle);
-
-      // Tubuh Hero (placeholder Indonesian Skin: hitam & emas batik)
-      ctx.fillStyle = "#1f2937";
-      ctx.beginPath();
-      ctx.arc(0, 0, 13 * s, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#d97706";
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      // Ikat kepala / aksen emas
-      ctx.fillStyle = "#f59e0b";
-      ctx.fillRect(-5 * s, -12 * s, 10 * s, 4 * s);
-
-      // Efek Kombo 1: Tebas Tangan Kiri
-      if (hero.attackType === "left_slash") {
-        const p = hero.attackProgress;
-        ctx.strokeStyle = `rgba(253, 224, 71, ${1 - p * 0.5})`;
-        ctx.lineWidth = 5 * s;
-        ctx.beginPath();
-        ctx.arc(8 * s, -4 * s, 28 * s, -1.5 + p * 1.1, -0.2 + p * 1.4);
-        ctx.stroke();
-      }
-
-      // Belati Tangan Kanan (ikut berputar bersama hero saat Hit 2)
-      const thrust = hero.attackType === "right_thrust_spin" ? Math.sin(hero.attackProgress * Math.PI) * 18 * s : 0;
-      ctx.save();
-      ctx.translate(10 * s + thrust, 9 * s);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.beginPath();
-      ctx.moveTo(0, -3 * s);
-      ctx.lineTo(18 * s, 0);
-      ctx.lineTo(0, 3 * s);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "#f59e0b";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.restore();
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Kamera mengikuti hero + zoom keseluruhan
-      const camX = hero.x;
-      const camY = hero.y;
-      ctx.save();
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-      ctx.scale(CONFIG.cameraZoom, CONFIG.cameraZoom);
-      ctx.translate(-camX, -camY);
-
-      // Latar rumput / tanah kota
-      ctx.fillStyle = "#3f6212";
-      ctx.fillRect(0, 0, CONFIG.worldW, CONFIG.worldH);
-
-      // Jalan batu sekitar air mancur
-      ctx.fillStyle = "#78716c";
-      ctx.beginPath();
-      ctx.arc(fountain.x, fountain.y, 120, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(360, 270, 120, 290);
-
-      drawRiver();
-      drawFountain();
-      drawMonsters();
-      drawHero();
-
-      ctx.restore();
-    }
+    let stepDustTimer = 0;
 
     function loop(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
-      update(dt);
-      draw();
+
+      if (player.dashCooldown > 0) player.dashCooldown = Math.max(0, player.dashCooldown - dt);
+      if (player.attackCooldown > 0) player.attackCooldown = Math.max(0, player.attackCooldown - dt);
+      if (player.attackTime > 0) player.attackTime = Math.max(0, player.attackTime - dt);
+      if (player.comboWindow > 0) {
+        player.comboWindow = Math.max(0, player.comboWindow - dt);
+        if (player.comboWindow === 0) player.hand = 'left';
+      }
+
+      player.energy = Math.min(100, player.energy + dt * 20);
+      energyBar.style.width = player.energy.toFixed(0) + '%';
+      const dashCdCircle = document.getElementById('dash-cd-circle');
+      if (dashCdCircle) {
+        const dashRatio = player.dashCooldown > 0 ? (player.dashCooldown / 0.85) : 0;
+        dashCdCircle.style.strokeDashoffset = (dashRatio * 289).toFixed(1);
+      }
+      const atkCdCircle = document.getElementById('atk-cd-circle');
+      if (atkCdCircle) {
+        const atkRatio = player.attackCooldown > 0 ? (player.attackCooldown / 0.30) : 0;
+        atkCdCircle.style.strokeDashoffset = (atkRatio * 289).toFixed(1);
+      }
+      btnDash.classList.toggle('cooldown', player.dashCooldown > 0 || player.energy < 30);
+      btnAttack.classList.toggle('cooldown', player.attackCooldown > 0);
+
+      let ix = joyVec.x, iy = joyVec.y;
+      if (keys.has('w') || keys.has('arrowup')) iy -= 1;
+      if (keys.has('s') || keys.has('arrowdown')) iy += 1;
+      if (keys.has('a') || keys.has('arrowleft')) ix -= 1;
+      if (keys.has('d') || keys.has('arrowright')) ix += 1;
+      const mag = Math.hypot(ix, iy);
+      if (mag > 1) { ix /= mag; iy /= mag; }
+
+      const isMoving = mag > 0.05;
+      const isRunning = isMoving && (holdRun || keys.has('shift'));
+
+      if (player.dashTime > 0) {
+        player.dashTime -= dt;
+        moveWithClamp(player.dashDirX * 680 * dt, player.dashDirY * 680 * dt);
+        if (Math.random() < 0.7) {
+          ghosts.push({
+            x: player.x, y: player.y, z: player.z,
+            facing: player.facing,
+            scale: 0.72 + (player.y / WORLD_H) * 0.45,
+            row: 1, col: player.frame % config.cols,
+            alpha: 0.85
+          });
+        }
+      } else if (isMoving) {
+        if (Math.abs(ix) > 0.08) player.facing = ix > 0 ? 1 : -1;
+        const speed = isRunning ? 330 : 185;
+        moveWithClamp(ix * speed * dt, iy * speed * 0.72 * dt);
+
+        stepDustTimer -= dt;
+        if (player.z <= 0.1 && stepDustTimer <= 0) {
+          spawnDust(player.x, player.y, isRunning ? 'rgba(251,146,60,0.65)' : 'rgba(226,232,240,0.55)', isRunning ? 2 : 1);
+          stepDustTimer = isRunning ? 0.10 : 0.22;
+        }
+      }
+
+      if (player.z > 0 || player.vz > 0) {
+        player.z += player.vz * dt;
+        player.vz -= 1250 * dt;
+        if (player.z <= 0) {
+          player.z = 0; player.vz = 0;
+          spawnDust(player.x, player.y, 'rgba(226,232,240,0.75)', 5);
+        }
+      }
+
+      if (player.attackTime > 0) {
+        player.state = 'attack';
+        player.animTime += dt;
+        player.frame = Math.floor(player.animTime * 15) % config.cols;
+      } else if (player.dashTime > 0) {
+        player.state = 'dash';
+        player.animTime += dt;
+        player.frame = Math.floor(player.animTime * 14) % config.cols;
+      } else if (player.z > 0) {
+        player.state = 'jump';
+        player.animTime += dt;
+        player.frame = Math.floor(player.animTime * 8) % config.cols;
+      } else if (isRunning) {
+        player.state = 'run';
+        player.animTime += dt;
+        player.frame = Math.floor(player.animTime * config.runFps) % config.cols;
+      } else if (isMoving) {
+        player.state = 'walk';
+        player.animTime += dt;
+        player.frame = Math.floor(player.animTime * config.walkFps) % config.cols;
+      } else {
+        player.state = 'idle';
+        player.frame = 0;
+        player.animTime = 0;
+        player.breathTime += dt;
+      }
+
+      statePill.textContent = player.state === 'idle' ? 'DIAM' :
+        player.state === 'walk' ? 'BERJALAN' :
+        player.state === 'run' ? 'BERLARI' :
+        player.state === 'dash' ? 'DASH' :
+        player.state === 'attack' ? (player.hand === 'left' ? 'SERANG KIRI' : 'SERANG KANAN') : 'MELOMPAT';
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = ghosts.length - 1; i >= 0; i--) {
+        ghosts[i].alpha -= dt * 3.8;
+        if (ghosts[i].alpha <= 0) ghosts.splice(i, 1);
+      }
+      for (let i = slashes.length - 1; i >= 0; i--) {
+        slashes[i].life -= dt;
+        if (slashes[i].life <= 0) slashes.splice(i, 1);
+      }
+
+      const { w: vw, h: vh } = getViewportSize();
+      const baseScale = Math.max(vw / WORLD_W, vh / WORLD_H);
+      const scale = baseScale * config.camZoom;
+
+      cam.x += (player.x - cam.x) * Math.min(1, dt * 7);
+      cam.y += (player.y - cam.y) * Math.min(1, dt * 7);
+      const halfViewW = (vw / 2) / scale;
+      const halfViewH = (vh / 2) / scale;
+      const clampedX = Math.max(halfViewW, Math.min(WORLD_W - halfViewW, cam.x));
+      const clampedY = Math.max(halfViewH, Math.min(WORLD_H - halfViewH, cam.y));
+
+      ctx.clearRect(0, 0, vw, vh);
+      ctx.save();
+      ctx.translate(vw / 2, vh / 2);
+      ctx.scale(scale, scale);
+      ctx.translate(-clampedX, -clampedY);
+
+      if (bgLoaded) ctx.drawImage(bgImg, 0, 0, WORLD_W, WORLD_H);
+      else drawFallbackBackground();
+
+      if (config.showNavmesh) drawNavmeshOverlay();
+
+      particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+
+
+      if (config.showNavmesh) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(59, 130, 246, 0.35)';
+        ctx.lineWidth = BLUE_CORRIDOR_HALF_W * 2 * WORLD_H;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.ellipse(BLUE_RING.cx * WORLD_W, BLUE_RING.cy * WORLD_H, BLUE_RING.rx * WORLD_W, BLUE_RING.ry * WORLD_H, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        for (const s of BLUE_PATH_SEGMENTS) {
+          ctx.beginPath();
+          ctx.moveTo(s[0] * WORLD_W, s[1] * WORLD_H);
+          ctx.lineTo(s[2] * WORLD_W, s[3] * WORLD_H);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      drawHero();
+      // Render Ultimate falling dagger volley (4-frame horizontal sprite sheet)
+      if (window.__ultVolleys && window.__ultVolleys.length > 0) {
+        const uImg = window.__ultDaggerImg;
+        const uOk = window.__ultDaggerLoaded && uImg && uImg.naturalWidth > 0;
+        for (let i = window.__ultVolleys.length - 1; i >= 0; i--) {
+          const v = window.__ultVolleys[i];
+          v.progress += dt / v.duration;
+          const t = Math.min(1, v.progress);
+          const ease = t * t; // makin cepat meluncur ke bawah
+          const curX = v.x + (v.targetX - v.x) * ease;
+          const curY = (v.targetY - 260) + 260 * ease;
+          const frame = Math.min(3, Math.floor(t * 4));
+
+          ctx.save();
+          ctx.translate(curX, curY);
+          if (v.facing < 0) ctx.scale(-1, 1);
+          if (uOk) {
+            const cw = uImg.naturalWidth / 4;
+            const ch = uImg.naturalHeight;
+            const dh = 220;
+            const dw = dh * (cw / ch);
+            ctx.drawImage(uImg, frame * cw, 0, cw, ch, -dw / 2, -dh + 24, dw, dh);
+          }
+          ctx.restore();
+
+          // Saat mengenai monster di bawah
+          if (t >= 0.85 && !v.hit) {
+            v.hit = true;
+            const ms = window.__monsters || [];
+            const heroLv = player.level || 5;
+            const ultLv = player.ultLevel || 3;
+            for (const m of ms) {
+              if (m.hp <= 0) continue;
+              const mLv = m.level || 1;
+              if (Math.hypot(m.x - v.targetX, m.y - v.targetY) <= 135) {
+                const canExecute = (heroLv + ultLv) >= (mLv + 2);
+                m.hp = canExecute ? 0 : Math.max(0, m.hp - 75);
+                m.hitFlash = 0.45;
+                m.aggroTimer = 7.0;
+                m.state = 'chase';
+              }
+            }
+            if (typeof particles !== 'undefined') {
+              particles.push({
+                x: v.targetX, y: v.targetY - 8, vx: 0, vy: 0,
+                radius: 14, maxRadius: 120, life: 0.45, maxLife: 0.45,
+                type: 'ring', color: 'rgba(250, 204, 21, 0.95)'
+              });
+            }
+            if (typeof spawnDust === 'function') spawnDust(v.targetX, v.targetY, 'rgba(254, 240, 138, 0.92)', 16);
+          }
+
+          if (v.progress >= 1.15) window.__ultVolleys.splice(i, 1);
+        }
+      }
+      // Independent Double Shadow Clone: berdampingan dengan hero & menyerang monster sendiri
+      const dc = window.__doubleClone;
+      const nowC = performance.now() / 1000;
+      if (dc && nowC < (window.__doubleHeroUntil || 0)) {
+        dc.active = true;
+        dc.animTime += dt;
+        dc.attackCd = Math.max(0, (dc.attackCd || 0) - dt);
+        dc.attackTimer = Math.max(0, (dc.attackTimer || 0) - dt);
+
+        // Deteksi apakah hero asli sedang menyerang monster tertentu
+        const ms = window.__monsters || [];
+        const heroAttacking = (player.attackTime || 0) > 0 || (player.state === 'attack');
+        let sharedTarget = null;
+        if (heroAttacking) {
+          let bestHeroDist = 175;
+          for (const m of ms) {
+            if (m.hp <= 0) continue;
+            const dHero = Math.hypot(m.x - player.x, m.y - player.y);
+            if (dHero < bestHeroDist) { bestHeroDist = dHero; sharedTarget = m; }
+          }
+        }
+
+        // Posisi ideal: selalu berdampingan di sisi hero; hanya mendekati monster yang sedang diserang hero asli
+        let desiredX = player.x + (dc.side || -1) * 46;
+        let desiredY = player.y + 4;
+        if (sharedTarget && sharedTarget.hp > 0) {
+          const angle = Math.atan2(sharedTarget.y - player.y, sharedTarget.x - player.x);
+          desiredX = sharedTarget.x - Math.cos(angle) * 42;
+          desiredY = sharedTarget.y - Math.sin(angle) * 26;
+          dc.facing = sharedTarget.x >= dc.x ? 1 : -1;
+        } else {
+          dc.facing = player.facing || 1;
+        }
+
+        // Gerak halus dengan batas area jalan
+        const stepX = (desiredX - dc.x) * Math.min(1, dt * 6.5);
+        const stepY = (desiredY - dc.y) * Math.min(1, dt * 6.5);
+        const candX = clamp(dc.x + stepX, 20, WORLD_W - 20);
+        const candY = clamp(dc.y + stepY, WORLD_H * 0.33, WORLD_H * 0.97);
+        if (typeof isWalkable === 'function' && isWalkable(candX, candY)) {
+          dc.x = candX;
+          dc.y = candY;
+        } else if (typeof snapToBluePath === 'function') {
+          const sn = snapToBluePath(candX, candY);
+          dc.x = (dc.x * 0.85 + sn.x * 0.15);
+          dc.y = (dc.y * 0.85 + sn.y * 0.15);
+        }
+        dc.z = player.z || 0;
+
+        // Serangan mandiri clone HANYA ketika hero asli sedang menyerang monster yang sama
+        const distToShared = sharedTarget ? Math.hypot(sharedTarget.x - dc.x, sharedTarget.y - dc.y) : Infinity;
+        if (sharedTarget && sharedTarget.hp > 0 && distToShared <= 96 && dc.attackCd <= 0) {
+          dc.attackCd = 0.45;
+          dc.attackTimer = 0.28;
+          sharedTarget.hp = Math.max(0, sharedTarget.hp - 18);
+          sharedTarget.hitFlash = 0.28;
+          sharedTarget.aggroTimer = 6.0;
+          sharedTarget.state = 'chase';
+          if (typeof slashes !== 'undefined') {
+            slashes.push({
+              hand: 'right',
+              x: dc.x + dc.facing * 26,
+              y: dc.y - 22,
+              radius: 58,
+              life: 0.20,
+              maxLife: 0.20,
+              color: 'rgba(165, 243, 252, 0.9)',
+              isArea: false,
+              facing: dc.facing
+            });
+          }
+          if (typeof spawnDust === 'function') spawnDust(sharedTarget.x, sharedTarget.y, 'rgba(165,243,252,0.85)', 6);
+        }
+
+        // Gambar bayangan tanah clone
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(dc.x, dc.y, 20, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Gambar tubuh clone (tampak seperti bayangan sedikit, bukan salinan solid identik)
+        if (spriteLoaded) {
+          const cw = spriteImg.width / config.cols;
+          const ch = spriteImg.height / config.rows;
+          const drawW = cw * config.heroScale * 0.96;
+          const drawH = ch * config.heroScale * 0.96;
+          const atkSwing = dc.attackTimer > 0 ? Math.sin((1 - dc.attackTimer / 0.28) * Math.PI) : 0;
+          const col = dc.attackTimer > 0 ? 2 : (Math.floor(dc.animTime * 8) % config.cols);
+          const row = dc.attackTimer > 0 ? 1 : (Math.hypot(stepX, stepY) > 0.35 ? 1 : 0);
+          const flipFactor = config.flipSprite ? -dc.facing : dc.facing;
+
+          ctx.save();
+          ctx.globalAlpha = 0.56;
+          ctx.filter = 'brightness(0.72) saturate(0.55) hue-rotate(185deg) blur(0.4px)';
+          ctx.translate(dc.x + atkSwing * dc.facing * 14, dc.y - dc.z + Math.sin(dc.animTime * 4) * 1.8);
+          ctx.rotate(atkSwing * 0.22 * dc.facing);
+          ctx.scale(flipFactor, 1);
+          ctx.drawImage(spriteImg, col * cw + 2, row * ch + 2, cw - 4, ch - 4, -drawW / 2, -drawH + 10, drawW, drawH);
+          ctx.restore();
+        }
+      } else if (dc) {
+        dc.active = false;
+      }
+      // Update invulnerability & respawn ke base awal jika darah habis
+      if (respawnInvuln > 0) respawnInvuln = Math.max(0, respawnInvuln - dt);
+      const maxHpVal = player.maxHp || 100;
+      if ((player.hp || 0) <= 0) {
+        const safeBase = (typeof snapToBluePath === 'function') ? snapToBluePath(BASE_SPAWN.x, BASE_SPAWN.y) : BASE_SPAWN;
+        player.x = safeBase.x;
+        player.y = safeBase.y;
+        player.z = 16;
+        player.vz = 0;
+        player.hp = maxHpVal;
+        player.state = 'idle';
+        respawnInvuln = 2.2;
+        pushFloatingText(player.x, player.y - 62, 'BASE RESPAWN', '#38bdf8', 1.2);
+        if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(56,189,248,0.95)', 18);
+      }
+
+      // Bar darah hero di atas kepala hero
+      {
+        const hpRatio = Math.max(0, Math.min(1, (player.hp || 0) / maxHpVal));
+        const bw = 64, bh = 8;
+        const bx = player.x - bw / 2;
+        const by = player.y - (player.z || 0) - 82;
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+        ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+        ctx.fillStyle = hpRatio > 0.45 ? '#22c55e' : (hpRatio > 0.2 ? '#eab308' : '#ef4444');
+        ctx.fillRect(bx, by, bw * hpRatio, bh);
+        ctx.font = '700 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`${Math.ceil(player.hp)}/${maxHpVal}`, player.x, by - 3);
+        ctx.restore();
+      }
+
+      // Render floating damage / MISS / FULL HP text
+      for (let fi = floatingTexts.length - 1; fi >= 0; fi--) {
+        const ft = floatingTexts[fi];
+        ft.life -= dt;
+        ft.y -= dt * 34;
+        if (ft.life <= 0) { floatingTexts.splice(fi, 1); continue; }
+        const alpha = Math.min(1, ft.life / (ft.maxLife * 0.45));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = `800 ${Math.round(13 * (ft.scale || 1))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      drawSlashes();
+      try {
+      // --- Monster AI & Combat (4x3 spritesheet: row 0=idle, row 1=walk, row 2=attack) ---
+      if (!window.__ultDaggerImg) {
+        const uImg = new Image();
+        uImg.src = './ult-daggers.png';
+        window.__ultDaggerImg = uImg;
+        window.__ultDaggerLoaded = false;
+        uImg.onload = () => { window.__ultDaggerLoaded = true; };
+      }
+      if (!window.__ultVolleys) window.__ultVolleys = [];
+      if (!window.__monsters) {
+        const mImg = new Image();
+        mImg.src = './monster-sprite.png?v=54';
+        window.__monsterImg = mImg;
+        window.__monsterImgLoaded = false;
+        mImg.onload = () => { window.__monsterImgLoaded = true; }; mImg.onerror = () => { window.__monsterImgLoaded = false; };
+
+        const p1 = snapToBluePath(WORLD_W * 0.68, WORLD_H * 0.52);
+        const p2 = snapToBluePath(WORLD_W * 0.34, WORLD_H * 0.68);
+        window.__monsters = [
+          { id: 'm1', level: 2, x: p1.x, y: p1.y, homeX: p1.x, homeY: p1.y, hp: 100, maxHp: 100, state: 'idle', facing: -1, animTimer: 0, frame: 0, atkCooldown: 0, atkAnim: 0, aggroTimer: 0, hitFlash: 0, deadTimer: 0 },
+          { id: 'm2', level: 3, x: p2.x, y: p2.y, homeX: p2.x, homeY: p2.y, hp: 100, maxHp: 100, state: 'idle', facing: 1,  animTimer: 0, frame: 0, atkCooldown: 0, atkAnim: 0, aggroTimer: 0, hitFlash: 0, deadTimer: 0 }
+        ];
+      }
+
+      const monsters = window.__monsters;
+      const mImg = window.__monsterImg;
+      const mLoaded = window.__monsterImgLoaded;
+
+      // Deteksi serangan hero (SERANG / ULTIMATE) ke monster
+      const heroAttacking = (player.attackTime > 0) || (player.state === 'attack');
+      const heroHitRange = (player.attackDuration && player.attackDuration >= 0.5) ? 155 : 108;
+
+      for (const m of monsters) {
+        if (m.hitFlash > 0) m.hitFlash = Math.max(0, m.hitFlash - dt);
+        if (m.atkCooldown > 0) m.atkCooldown = Math.max(0, m.atkCooldown - dt);
+        if (m.atkAnim > 0) m.atkAnim = Math.max(0, m.atkAnim - dt);
+
+        if (m.hp <= 0) {
+          m.deadTimer += dt;
+          if (m.deadTimer >= 5.0) {
+            m.hp = m.maxHp;
+            m.x = m.homeX;
+            m.y = m.homeY;
+            m.state = 'idle';
+            m.aggroTimer = 0;
+            m.deadTimer = 0;
+          }
+          continue;
+        }
+
+        const dx = player.x - m.x;
+        const dy = player.y - m.y;
+        const dist = Math.hypot(dx, dy);
+
+        // Terkena hit hero (damage berbeda jika ada cloning aktif)
+        if (heroAttacking && dist <= heroHitRange && m.hitFlash <= 0.05) {
+          const isUltHit = (player.attackDuration && player.attackDuration >= 0.5);
+          const baseDmg = isUltHit ? 45 : (player.combo === 0 ? 28 : 18);
+          const cloneActive = !!(window.__doubleHeroUntil && (performance.now() / 1000) < window.__doubleHeroUntil);
+          const cloneBonus = cloneActive ? (isUltHit ? 22 : 14) : 0;
+          const dmg = baseDmg + cloneBonus;
+          m.hp = Math.max(0, m.hp - dmg);
+          m.hitFlash = 0.28;
+          m.aggroTimer = 7.0;
+          m.state = 'chase';
+          pushFloatingText(
+            m.x, m.y - 44,
+            cloneActive ? `-${dmg} (CLONE)` : `-${dmg}`,
+            cloneActive ? '#fde047' : '#ffffff',
+            cloneActive ? 1.15 : 1.0
+          );
+          const kb = (dist > 1) ? (dx / dist) : (player.facing || 1);
+          const snKb = snapToBluePath(clamp(m.x + kb * 26, 40, WORLD_W - 40), m.y);
+          m.x = snKb.x; m.y = snKb.y;
+          if (typeof spawnDust === 'function') spawnDust(m.x, m.y, 'rgba(250, 204, 21, 0.9)', 6);
+        }
+
+        if (m.aggroTimer > 0) {
+          m.aggroTimer = Math.max(0, m.aggroTimer - dt);
+          if (Math.abs(dx) > 4) m.facing = dx >= 0 ? 1 : -1;
+
+          // Ikuti hero ke mana pun hero pergi selama monster masih dalam mode menyerang/aggro
+          if (dist > 62) {
+            m.state = 'chase';
+            const speed = 138;
+            const nx = m.x + (dx / Math.max(1, dist)) * speed * dt;
+            const ny = m.y + (dy / Math.max(1, dist)) * speed * dt;
+            if (typeof isWalkable === 'function' && isWalkable(nx, ny)) {
+              m.x = nx;
+              m.y = ny;
+            } else {
+              const sn = (typeof snapToBluePath === 'function') ? snapToBluePath(nx, ny) : { x: nx, y: ny };
+              m.x = m.x * 0.78 + sn.x * 0.22;
+              m.y = m.y * 0.78 + sn.y * 0.22;
+            }
+          }
+
+          if (dist <= 88) {
+            m.state = 'attack';
+            if (m.atkCooldown <= 0) {
+              m.atkCooldown = 1.25;
+              m.atkAnim = 0.45;
+              const mLv = m.level || 1;
+              // Damage level 1 dibuat ringan agar tidak cepat membunuh hero
+              const mDmg = mLv <= 1 ? 4 : Math.max(4, 3 + mLv * 3);
+              const cloneActive = !!(window.__doubleHeroUntil && (performance.now() / 1000) < window.__doubleHeroUntil);
+              const missChance = cloneActive ? 0.40 : 0.28;
+              if (respawnInvuln > 0 || Math.random() < missChance) {
+                pushFloatingText(player.x, player.y - 54, 'MISS', '#7dd3fc', 1.15);
+              } else {
+                player.hp = Math.max(0, (player.hp || 100) - mDmg);
+                pushFloatingText(player.x, player.y - 54, `-${mDmg}`, '#f87171', 1.05);
+              }
+              if (typeof slashes !== 'undefined') {
+                slashes.push({
+                  x: m.x + m.facing * 26,
+                  y: m.y - 24,
+                  radius: 54,
+                  startAngle: -0.9,
+                  endAngle: 0.9,
+                  life: 0.22,
+                  maxLife: 0.22,
+                  color: '#fb7185',
+                  isArea: true,
+                  facing: m.facing
+                });
+              }
+              if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(251, 113, 133, 0.85)', 5);
+            }
+          } else {
+            m.state = 'chase';
+            const spd = 115;
+            const nxm = clamp(m.x + (dx / Math.max(1, dist)) * spd * dt, 20, WORLD_W - 20);
+            const nym = clamp(m.y + (dy / Math.max(1, dist)) * spd * 0.72 * dt, 180, WORLD_H - 10);
+            if (isOnBluePath(nxm, nym)) { m.x = nxm; m.y = nym; } else { const sn = snapToBluePath(nxm, nym); m.x += (sn.x - m.x) * 0.25; m.y += (sn.y - m.y) * 0.25; }
+          }
+        } else {
+          // Diam & patrol pelan di sekitar home
+          m.state = 'idle';
+          const driftX = m.homeX + Math.sin(now * 0.0012 + (m.id === 'm2' ? 2.1 : 0)) * 38;
+          if (Math.abs(driftX - m.x) > 1.5) {
+            m.facing = driftX > m.x ? 1 : -1;
+            const nx = clamp(m.x + Math.sign(driftX - m.x) * 32 * dt, 80, WORLD_W - 80);
+            if (typeof isWalkable === 'function' ? isWalkable(nx, m.y) : true) {
+              m.x = nx;
+              m.state = 'walk';
+            }
+          }
+        }
+
+        // Animasi frame 4x3
+        const fps = (m.state === 'attack' || m.atkAnim > 0) ? 10 : (m.state === 'chase' || m.state === 'walk' ? 8 : 4);
+        m.animTimer += dt;
+        if (m.animTimer >= 1 / fps) {
+          m.animTimer = 0;
+          m.frame = (m.frame + 1) % 4;
+        }
+      }
+
+      // Render Monster di atas arena
+      for (const m of monsters) {
+        if (m.hp <= 0) continue;
+        const row = (m.atkAnim > 0 || m.state === 'attack') ? 2 : ((m.state === 'chase' || m.state === 'walk') ? 1 : 0);
+        const col = m.frame % 4;
+
+        ctx.save();
+        ctx.translate(m.x, m.y);
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 17, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (mLoaded && mImg && mImg.naturalWidth > 0) {
+          const cw = mImg.naturalWidth / 4;
+          const ch = mImg.naturalHeight / 3;
+          const drawH = 34;
+          const drawW = drawH * (cw / ch) * 1.22;
+          ctx.save();
+          if (m.facing < 0) ctx.scale(-1, 1);
+          ctx.drawImage(mImg, col * cw, row * ch, cw, ch, -drawW / 2, -drawH + 14, drawW, drawH);
+          if (m.hitFlash > 0) {
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.fillRect(-drawW / 2, -drawH + 14, drawW, drawH);
+          }
+          ctx.restore();
+        } else {
+          ctx.fillStyle = m.hitFlash > 0 ? '#fde047' : '#14b8a6';
+          ctx.beginPath();
+          ctx.arc(0, -36, 32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('MON', 0, -32);
+        }
+
+        // HP Bar monster
+        const bw = 58, bh = 7;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+        ctx.fillRect(-bw / 2, -43, bw, bh);
+        ctx.fillStyle = m.aggroTimer > 0 ? '#f43f5e' : '#22c55e';
+        ctx.fillRect(-bw / 2 + 1, -42, (bw - 2) * (m.hp / m.maxHp), bh - 2);
+        ctx.restore();
+      }
+
+
+      } catch (mErr) { console.error('Monster loop err:', mErr); }
+      ctx.restore();
+
+
+      drawMinimap();
       requestAnimationFrame(loop);
     }
+
     requestAnimationFrame(loop);
   </script>
+
+  <script>
+    // Auto fullscreen + lock landscape saat sentuhan pertama (untuk browser Android yang mendukung)
+    (function () {
+      function tryLockLandscape() {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && el.requestFullscreen) {
+          el.requestFullscreen().catch(() => {});
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      }
+      window.addEventListener('pointerdown', tryLockLandscape, { once: true });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const fsBtn = document.getElementById('btn-fs-float');
+      function enterFullscreen() {
+        const el = document.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen;
+        if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+          Promise.resolve(req.call(el)).catch(() => {});
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      }
+      if (fsBtn) {
+        fsBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          enterFullscreen();
+        });
+      }
+      const syncFs = () => {
+        const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        if (fsBtn) fsBtn.classList.toggle('is-fs', active);
+      };
+      document.addEventListener('fullscreenchange', syncFs);
+      document.addEventListener('webkitfullscreenchange', syncFs);
+
+      const blinkBtn = document.getElementById('btn-skill-blink');
+      const debuffBtn = document.getElementById('btn-skill-debuff');
+      const burstBtn = document.getElementById('btn-skill-burst');
+
+      function bindSkill(btn, fn) {
+        if (!btn) return;
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          btn.classList.add('pressed');
+          fn();
+        });
+        const release = () => btn.classList.remove('pressed');
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointercancel', release);
+      }
+
+      const CD = { blink: 15.0, jump: 0.0, ult: 30.0, doubleHero: 60.0, heal: 60.0, recall: 60.0 };
+      const readyAt = { blink: 0, jump: 0, ult: 0, doubleHero: 0, heal: 0, recall: 0 };
+      const nowSec = () => performance.now() / 1000;
+
+      // Helper sweep gelap transparan yang menyingkap garis kuning bawaan gambar (tanpa membuat garis melingkar baru)
+      function attachSweepMask(btn, id) {
+        if (!btn) return null;
+        let el = btn.querySelector('.hud-cd-sweep');
+        if (!el) {
+          el = document.createElement('div');
+          el.className = 'hud-cd-sweep';
+          el.id = id;
+          btn.appendChild(el);
+        }
+        return el;
+      }
+
+      // Helper indikator pengisian (fill naik 0% -> 100% + teks detik + ring tipis) untuk 3 tombol bawah
+      function attachMiniGauge(btn, idPrefix, color) {
+        if (!btn) return null;
+        let wrap = btn.querySelector('.mini-cd-wrap');
+        if (!wrap) {
+          wrap = document.createElement('div');
+          wrap.className = 'mini-cd-wrap';
+          const fill = document.createElement('div');
+          fill.className = 'mini-cd-fill';
+          fill.id = idPrefix + '-fill';
+          fill.style.background = color;
+          wrap.appendChild(fill);
+          btn.appendChild(wrap);
+        }
+        let txt = btn.querySelector('.mini-cd-text');
+        if (!txt) {
+          txt = document.createElement('div');
+          txt.className = 'mini-cd-text';
+          txt.id = idPrefix + '-text';
+          btn.appendChild(txt);
+        }
+        let svg = btn.querySelector('.hud-cd-ring');
+        if (!svg) {
+          svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('class', 'hud-cd-ring');
+          svg.setAttribute('viewBox', '0 0 100 100');
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('id', idPrefix + '-ring');
+          c.setAttribute('cx', '50'); c.setAttribute('cy', '50'); c.setAttribute('r', '46');
+          c.setAttribute('stroke', color);
+          const len = (2 * Math.PI * 46).toFixed(1);
+          c.setAttribute('stroke-dasharray', len);
+          c.setAttribute('stroke-dashoffset', '0');
+          svg.appendChild(c);
+          btn.appendChild(svg);
+        }
+        return {
+          fill: btn.querySelector('#' + idPrefix + '-fill'),
+          text: btn.querySelector('#' + idPrefix + '-text'),
+          ring: btn.querySelector('#' + idPrefix + '-ring')
+        };
+      }
+
+      // 1. Hit (klik 2x cepat = double hit 2 tangan)
+      const atkBtnEl = document.getElementById('btn-attack');
+      let lastAtkTap = 0;
+      if (atkBtnEl && typeof triggerAttack === 'function') {
+        const cloneAtk = atkBtnEl.cloneNode(true);
+        atkBtnEl.parentNode.replaceChild(cloneAtk, atkBtnEl);
+        cloneAtk.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const t = nowSec();
+          const isFastDouble = (t - lastAtkTap) <= 0.34;
+          lastAtkTap = t;
+          cloneAtk.classList.add('pressed');
+          player.combo = 0; player.attackCooldown = 0;
+          triggerAttack();
+          if (isFastDouble) {
+            setTimeout(() => {
+              if (typeof player === 'undefined') return;
+              player.combo = 1; player.attackCooldown = 0;
+              triggerAttack();
+              if (typeof slashes !== 'undefined') {
+                const dir = player.facing || 1;
+                slashes.push({ hand: 'right', x: player.x + dir * 48, y: player.y - 24, radius: 108, life: 0.30, maxLife: 0.30, color: '#fde047', isArea: true, facing: dir });
+              }
+            }, 130);
+          }
+          setTimeout(() => cloneAtk.classList.remove('pressed'), 160);
+        });
+      }
+
+      // 2. Blink (15s - memakai garis kuning bawaan gambar)
+      const blinkBtnEl = document.getElementById('btn-run');
+      if (blinkBtnEl) {
+        const cloneBlink = blinkBtnEl.cloneNode(true);
+        blinkBtnEl.parentNode.replaceChild(cloneBlink, blinkBtnEl);
+        window.__sweepBlink = attachSweepMask(cloneBlink, 'sweep-blink');
+        cloneBlink.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const t = nowSec();
+          if (t < readyAt.blink) return;
+          readyAt.blink = t + CD.blink;
+          const dir = player.facing || 1;
+          const tx = clamp(player.x + dir * 130, 24, WORLD_W - 24);
+          const safeY = clamp(player.y, WORLD_H * 0.33, WORLD_H * 0.97);
+          const sn = (typeof snapToBluePath === 'function') ? snapToBluePath(tx, safeY) : { x: tx, y: safeY };
+          if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(192,132,252,0.9)', 10);
+          player.x = sn.x; player.y = sn.y;
+          if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(250,204,21,0.9)', 10);
+        });
+      }
+
+      // 3. Jump (TANPA jeda waktu / bebas tekan kapan saja)
+      const jumpBtnEl = document.getElementById('btn-jump');
+      if (jumpBtnEl) {
+        const cloneJump = jumpBtnEl.cloneNode(true);
+        jumpBtnEl.parentNode.replaceChild(cloneJump, jumpBtnEl);
+        cloneJump.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          player.state = 'jump';
+          player.vz = Math.max(player.vz || 0, 420);
+          player.z = Math.max(player.z || 0, 14);
+        });
+      }
+
+      // 4. Ultimate (30s - memakai garis kuning bawaan gambar)
+      const ultBtnEl = document.getElementById('btn-dash');
+      function triggerUltimate() {
+        if (typeof player === 'undefined') return;
+        const t = nowSec();
+        if (t < readyAt.ult) return;
+        readyAt.ult = t + CD.ult;
+        const dir = player.facing || 1;
+        player.state = 'attack'; player.vz = Math.max(player.vz || 0, 260); player.z = Math.max(player.z || 0, 10);
+        player.attackDuration = 0.65; player.attackTime = 0.65; player.attackCooldown = 0.4; player.combo = 0;
+        const ms = window.__monsters || [];
+        let targetX = player.x + dir * 56, targetY = player.y, bestD = Infinity;
+        for (const m of ms) {
+          if (m.hp <= 0) continue;
+          const d = Math.hypot(m.x - player.x, m.y - player.y);
+          if (d < bestD && d <= 150) { bestD = d; targetX = player.x + Math.max(-75, Math.min(75, m.x - player.x)); targetY = player.y + Math.max(-55, Math.min(55, m.y - player.y)); }
+        }
+        if (!window.__ultVolleys) window.__ultVolleys = [];
+        window.__ultVolleys.push({ x: targetX, y: targetY - 190, targetX, targetY, progress: 0, duration: 0.52, hit: false, facing: dir });
+      }
+      window.triggerUltimate = triggerUltimate;
+      if (ultBtnEl) {
+        const cloneUlt = ultBtnEl.cloneNode(true);
+        ultBtnEl.parentNode.replaceChild(cloneUlt, ultBtnEl);
+        window.__sweepUlt = attachSweepMask(cloneUlt, 'sweep-ult');
+        cloneUlt.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerUltimate(); });
+      }
+
+      // 5. Double Hero (60s - fill oranye + teks + ring tipis)
+      const doubleBtnEl = document.getElementById('btn-skill-blink');
+      window.__doubleHeroUntil = 0;
+      window.__doubleClone = {
+        active: false,
+        x: 0,
+        y: 0,
+        z: 0,
+        vx: 0,
+        vy: 0,
+        facing: 1,
+        animTime: 0,
+        attackTimer: 0,
+        attackCd: 0,
+        side: -1
+      };
+      if (doubleBtnEl) {
+        const cloneDouble = doubleBtnEl.cloneNode(true);
+        doubleBtnEl.parentNode.replaceChild(cloneDouble, doubleBtnEl);
+        window.__gaugeDouble = attachMiniGauge(cloneDouble, 'g-double', '#fb923c');
+        cloneDouble.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const t = nowSec();
+          if (t < readyAt.doubleHero) return;
+          readyAt.doubleHero = t + CD.doubleHero;
+          window.__doubleHeroUntil = t + 12.0;
+          const dir = player.facing || 1;
+          const side = -dir;
+          const spawnX = clamp(player.x + side * 44, 24, WORLD_W - 24);
+          const safeSpawn = (typeof snapToBluePath === 'function') ? snapToBluePath(spawnX, player.y) : { x: spawnX, y: player.y };
+          window.__doubleClone = {
+            active: true,
+            x: safeSpawn.x,
+            y: safeSpawn.y,
+            z: player.z || 0,
+            vx: 0,
+            vy: 0,
+            facing: dir,
+            animTime: 0,
+            attackTimer: 0,
+            attackCd: 0,
+            side: side
+          };
+          if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(251,146,60,0.95)', 14);
+        });
+      }
+
+      // 6. Heal (60s - fill hijau + teks + ring tipis)
+      const healBtnEl = document.getElementById('btn-skill-debuff');
+      if (healBtnEl) {
+        const cloneHeal = healBtnEl.cloneNode(true);
+        healBtnEl.parentNode.replaceChild(cloneHeal, healBtnEl);
+        window.__gaugeHeal = attachMiniGauge(cloneHeal, 'g-heal', '#4ade80');
+        cloneHeal.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const t = nowSec();
+          if (t < readyAt.heal) return;
+          readyAt.heal = t + CD.heal;
+          const maxH = player.maxHp || 100;
+          player.hp = maxH;
+          pushFloatingText(player.x, player.y - 58, 'FULL HP', '#4ade80', 1.15);
+          if (typeof spawnDust === 'function') spawnDust(player.x, player.y, 'rgba(74,222,128,0.95)', 14);
+        });
+      }
+
+      // 7. Recall (60s - fill biru + teks + ring tipis)
+      const recallBtnEl = document.getElementById('btn-skill-burst');
+      window.zoneAnchor = window.zoneAnchor || { zone: 'plaza', x: WORLD_W * 0.36, y: WORLD_H * 0.56 };
+      if (recallBtnEl) {
+        const cloneRecall = recallBtnEl.cloneNode(true);
+        recallBtnEl.parentNode.replaceChild(cloneRecall, recallBtnEl);
+        window.__gaugeRecall = attachMiniGauge(cloneRecall, 'g-recall', '#38bdf8');
+        cloneRecall.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const t = nowSec();
+          if (t < readyAt.recall) return;
+          readyAt.recall = t + CD.recall;
+          const rawAnchor = window.zoneAnchor || { x: WORLD_W * 0.36, y: WORLD_H * 0.56 };
+          const safeAnchor = (typeof snapToBluePath === 'function') ? snapToBluePath(rawAnchor.x, rawAnchor.y) : rawAnchor;
+          player.x = safeAnchor.x; player.y = safeAnchor.y; player.z = 22; player.vz = 0;
+          if (typeof spawnDust === 'function') spawnDust(safeAnchor.x, safeAnchor.y, 'rgba(56,189,248,0.95)', 14);
+        });
+      }
+
+      const miniRingLen = (2 * Math.PI * 46);
+      setInterval(() => {
+        const t = nowSec();
+
+        // Update sweep conic-gradient untuk Blink & Ultimate (garis bawaan gambar terungkap seiring cooldown)
+        const updSweep = (el, key) => {
+          if (!el) return;
+          const rem = Math.max(0, readyAt[key] - t);
+          if (rem <= 0) {
+            el.style.background = 'transparent';
+          } else {
+            const pct = (1 - (rem / CD[key])) * 360;
+            el.style.background = `conic-gradient(transparent 0deg, transparent ${pct.toFixed(1)}deg, rgba(15,23,42,0.62) ${pct.toFixed(1)}deg, rgba(15,23,42,0.62) 360deg)`;
+          }
+        };
+        updSweep(window.__sweepBlink, 'blink');
+        updSweep(window.__sweepUlt, 'ult');
+
+        // Update fill + teks + ring tipis untuk 3 tombol bawah (Double, Heal, Recall)
+        const updMini = (g, key) => {
+          if (!g) return;
+          const rem = Math.max(0, readyAt[key] - t);
+          const ratio = Math.max(0, Math.min(1, 1 - (rem / CD[key])));
+          if (g.fill) g.fill.style.height = rem > 0 ? Math.round(ratio * 100) + '%' : '0%';
+          if (g.text) g.text.textContent = rem > 0 ? Math.ceil(rem) + 's' : '';
+          if (g.ring) g.ring.style.strokeDashoffset = (miniRingLen * (1 - ratio)).toFixed(1);
+        };
+        updMini(window.__gaugeDouble, 'doubleHero');
+        updMini(window.__gaugeHeal, 'heal');
+        updMini(window.__gaugeRecall, 'recall');
+      }, 100);
+    })();
+  </script>
+
+<script>
+(function() {
+  const hud = document.createElement('div');
+  hud.id = 'v54-lv-exp-hud';
+  hud.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:2147483640;display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.78);border:1px solid rgba(251,191,36,0.55);padding:5px 10px 5px 6px;border-radius:999px;pointer-events:none;font-family:system-ui,sans-serif;';
+  hud.innerHTML = '<span id="v54-lv" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:900;font-size:12px;padding:3px 9px;border-radius:999px;">Lv. 5</span><div style="width:110px;"><div style="display:flex;justify-content:space-between;font-size:9px;color:#e2e8f0;font-weight:700;margin-bottom:2px;"><span>EXP</span><span id="v54-exp-txt">0/100</span></div><div style="height:6px;background:rgba(255,255,255,0.16);border-radius:999px;overflow:hidden;"><div id="v54-exp-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);"></div></div></div>';
+  document.addEventListener('DOMContentLoaded', () => {
+    document.body.appendChild(hud);
+    let exp = 0, req = 100, lastHp = null;
+    setInterval(() => {
+      if (typeof player === 'undefined') return;
+      const lv = player.level || 5;
+      const ms = window.__monsters || [];
+      const hpSum = ms.reduce((a, m) => a + Math.max(0, m.hp || 0), 0);
+      if (lastHp !== null && hpSum < lastHp) {
+        exp += Math.min(35, Math.round((lastHp - hpSum) * 0.6));
+        while (exp >= req) { exp -= req; player.level = (player.level || 5) + 1; req = Math.round(req * 1.25); }
+      }
+      lastHp = hpSum;
+      const lvEl = document.getElementById('v54-lv');
+      const txtEl = document.getElementById('v54-exp-txt');
+      const barEl = document.getElementById('v54-exp-bar');
+      if (lvEl) lvEl.textContent = 'Lv. ' + (player.level || lv);
+      if (txtEl) txtEl.textContent = exp + '/' + req;
+      if (barEl) barEl.style.width = Math.min(100, (exp / req) * 100) + '%';
+    }, 220);
+  });
+})();
+</script>
 </body>
 </html>
