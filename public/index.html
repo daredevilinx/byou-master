@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BYou Master - Modern City Plaza Arena v58</title>
+  <title>BYou Master - Modern City Plaza Arena v60</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -503,7 +503,7 @@
   
     /* Custom Sprite HUD (15011.png) */
     #joystick-base {
-      background: url('./hud-joystick.png?v=58') center/contain no-repeat !important;
+      background: url('./hud-joystick.png?v=60') center/contain no-repeat !important;
       border: none !important;
       box-shadow: none !important;
     }
@@ -520,29 +520,29 @@
     .skill-fill,
     #ult-fill-bar { display: none !important; }
     #btn-attack {
-      background: url('./hud-attack.png?v=58') center/contain no-repeat !important;
+      background: url('./hud-attack.png?v=60') center/contain no-repeat !important;
       width: 96px !important; height: 96px !important;
       right: 16px !important; bottom: 18px !important;
     }
     #btn-dash {
-      background: url('./hud-ultimate.png?v=58') center/contain no-repeat !important;
+      background: url('./hud-ultimate.png?v=60') center/contain no-repeat !important;
       width: 72px !important; height: 72px !important;
       right: 26px !important; bottom: 124px !important;
     }
     #btn-jump {
-      background: url('./hud-jump.png?v=58') center/contain no-repeat !important;
+      background: url('./hud-jump.png?v=60') center/contain no-repeat !important;
       width: 66px !important; height: 66px !important;
       right: 108px !important; bottom: 96px !important;
     }
     #btn-run {
-      background: url('./hud-blink.png?v=58') center/contain no-repeat !important;
+      background: url('./hud-blink.png?v=60') center/contain no-repeat !important;
       width: 64px !important; height: 64px !important;
       right: 118px !important; bottom: 20px !important;
     }
     #bottom-skill-bar { gap: 10px !important; bottom: 16px !important; }
-    #btn-skill-blink { background: url('./hud-double.png?v=58') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
-    #btn-skill-debuff { background: url('./hud-heal.png?v=58') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
-    #btn-skill-burst { background: url('./hud-recall.png?v=58') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-blink { background: url('./hud-double.png?v=60') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-debuff { background: url('./hud-heal.png?v=60') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-burst { background: url('./hud-recall.png?v=60') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
     /* Gunakan garis kuning bawaan gambar (Blink & Ultimate) dengan mask conic-gradient */
     .hud-cd-sweep {
       position: absolute;
@@ -613,22 +613,24 @@
 <div id="game-shell">
     <canvas id="game-canvas"></canvas>
 
-    <div id="top-bar">
-      <div class="hud-group">
-        <div class="badge-title">
-          <span class="dot-live"></span>
-          BYou Master
+    <div id="top-bar" style="pointer-events:none;">
+      <div class="hud-group" style="gap:0;">
+        <div id="v60-lv-exp-hud" style="display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.88);border:1.5px solid rgba(251,191,36,0.8);padding:5px 12px 5px 6px;border-radius:999px;font-family:system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,0.45);">
+          <span id="v59-lv" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:900;font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap;">Lv. 5</span>
+          <div style="width:128px;">
+            <div style="display:flex;justify-content:space-between;font-size:9px;color:#e2e8f0;font-weight:700;margin-bottom:2px;">
+              <span>EXP</span>
+              <span id="v59-exp-txt">0/100</span>
+            </div>
+            <div style="height:7px;background:rgba(255,255,255,0.2);border-radius:999px;overflow:hidden;">
+              <div id="v59-exp-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);transition:width 0.2s;"></div>
+            </div>
+          </div>
         </div>
-        <div id="state-pill" class="badge-title" style="border-color:rgba(148,163,184,0.3); color:#bae6fd;">
-          DIAM
-        </div>
-        <div id="energy-wrap" title="Energi Dash">
-          <div id="energy-bar"></div>
-        </div>
-      </div>
-
-      <div class="hud-group" style="margin-right: 88px;">
-        <button id="btn-navmesh" class="hud-btn" title="Lihat Batas Area Jalan & Air">Area Jalan</button>
+        <!-- Elemen tersembunyi agar referensi JS lama tetap aman tanpa error -->
+        <div id="state-pill" style="display:none !important;"></div>
+        <div id="energy-wrap" style="display:none !important;"><div id="energy-bar"></div></div>
+        <button id="btn-navmesh" style="display:none !important;"></button>
       </div>
     </div>
 
@@ -752,7 +754,7 @@
     const spriteImg = new Image();
     spriteImg.onload = () => { spriteLoaded = true; };
     spriteImg.onerror = () => { spriteLoaded = false; };
-    spriteImg.src = './bayu-sprite.png?v=58';
+    spriteImg.src = './bayu-sprite.png?v=60';
 
     const config = {
       heroScale: 0.125,
@@ -836,7 +838,11 @@
       const nx = x / WORLD_W, ny = y / WORLD_H;
       const fdx = (nx - FOUNTAIN.cx) / FOUNTAIN.rx;
       const fdy = (ny - FOUNTAIN.cy) / FOUNTAIN.ry;
-      return (fdx * fdx + fdy * fdy) <= 1.0;
+      if ((fdx * fdx + fdy * fdy) <= 1.0) return true;
+      // Blokir area kanal/sungai kiri & kanan (kecuali jembatan tengah)
+      if (nx < 0.28 && ny > 0.66 && ny < 0.90) return true;
+      if (nx > 0.72 && ny > 0.66 && ny < 0.90) return true;
+      return false;
     }
 
     function isWalkable(x, y) {
@@ -1442,20 +1448,25 @@
     }
 
     function moveWithClamp(dx, dy) {
-      const steps = 8;
+      const steps = 12;
       const sx = dx / steps;
       const sy = dy / steps;
       for (let i = 0; i < steps; i++) {
-        const tx = clamp(player.x + sx, 16, WORLD_W - 16);
-        const ty = clamp(player.y + sy, WORLD_H * 0.33, WORLD_H * 0.97);
-        if (isWalkable(tx, ty)) {
-          player.x = tx; player.y = ty;
-        } else if (isWalkable(tx, player.y)) {
+        const tx = clamp(player.x + sx, 4, WORLD_W - 4);
+        const ty = clamp(player.y + sy, WORLD_H * 0.24, WORLD_H - 4);
+        if (isNavWalkable(tx, ty)) {
           player.x = tx;
-        } else if (isWalkable(player.x, ty)) {
+          player.y = ty;
+        } else if (isNavWalkable(tx, player.y)) {
+          player.x = tx;
+        } else if (isNavWalkable(player.x, ty)) {
           player.y = ty;
         } else {
-          break;
+          const nudge = 3;
+          if (isNavWalkable(tx, player.y - nudge)) { player.x = tx; player.y = clamp(player.y - nudge, WORLD_H * 0.24, WORLD_H - 4); }
+          else if (isNavWalkable(tx, player.y + nudge)) { player.x = tx; player.y = clamp(player.y + nudge, WORLD_H * 0.24, WORLD_H - 4); }
+          else if (isNavWalkable(player.x - nudge, ty)) { player.y = ty; player.x = clamp(player.x - nudge, 4, WORLD_W - 4); }
+          else if (isNavWalkable(player.x + nudge, ty)) { player.y = ty; player.x = clamp(player.x + nudge, 4, WORLD_W - 4); }
         }
       }
     }
@@ -1627,37 +1638,7 @@
           ctx.arc(px, py, 2.2 + (1 - life) * 1.8, 0, Math.PI * 2);
           ctx.fill();
         }
-        const rivers = [
-          { x: WORLD_W * 0.02, y: WORLD_H * 0.72, w: WORLD_W * 0.32, h: WORLD_H * 0.16, dir: 1 },
-          { x: WORLD_W * 0.66, y: WORLD_H * 0.72, w: WORLD_W * 0.32, h: WORLD_H * 0.16, dir: 1 }
-        ];
-        rivers.forEach((rv) => {
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(rv.x, rv.y, rv.w, rv.h);
-          ctx.clip();
-          ctx.strokeStyle = 'rgba(224, 242, 254, 0.38)';
-          ctx.lineWidth = 2.2;
-          const off = (tWater * 42 * rv.dir) % 72;
-          for (let y = rv.y + 12; y < rv.y + rv.h - 6; y += 22) {
-            for (let x = rv.x - 72; x < rv.x + rv.w + 72; x += 72) {
-              ctx.beginPath();
-              ctx.moveTo(x + off, y);
-              ctx.quadraticCurveTo(x + off + 18, y - 5, x + off + 36, y);
-              ctx.stroke();
-            }
-          }
-          for (let k = 0; k < 8; k++) {
-            const sx = rv.x + ((k * 61 + tWater * 24) % rv.w);
-            const sy = rv.y + 10 + ((k * 29) % Math.max(12, rv.h - 20));
-            const al = 0.25 + 0.6 * Math.abs(Math.sin(tWater * 2.8 + k));
-            ctx.fillStyle = `rgba(255, 255, 255, ${al.toFixed(2)})`;
-            ctx.beginPath();
-            ctx.ellipse(sx, sy, 5, 2, 0, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-        });
+        // Aliran sungai dihapus sesuai permintaan
         ctx.restore();
       } else {
         drawFallbackBackground();
@@ -1917,7 +1898,7 @@
       if (!window.__ultVolleys) window.__ultVolleys = [];
       if (!window.__monsters) {
         const mImg = new Image();
-        mImg.src = './monster-sprite.png?v=58';
+        mImg.src = './monster-sprite.png?v=60';
         window.__monsterImg = mImg;
         window.__monsterImgLoaded = false;
         mImg.onload = () => { window.__monsterImgLoaded = true; }; mImg.onerror = () => { window.__monsterImgLoaded = false; };
@@ -2454,49 +2435,35 @@
 
 <script>
 (function() {
-  const KEY = 'byou_master_exp_v58';
+  const KEY = 'byou_master_exp_v60';
   let state = { level: 5, exp: 0, req: 100 };
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) state = { ...state, ...JSON.parse(raw) };
   } catch (e) {}
-
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
-  }
-
-  const hud = document.createElement('div');
-  hud.id = 'v58-lv-exp-hud';
-  hud.style.cssText = 'position:fixed;top:max(44px,calc(env(safe-area-inset-top) + 36px));left:max(10px,env(safe-area-inset-left));z-index:2147483646;display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.84);border:1.5px solid rgba(251,191,36,0.7);padding:5px 12px 5px 6px;border-radius:999px;pointer-events:none;font-family:system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,0.45);';
-  hud.innerHTML = '<span id="v55-lv" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:900;font-size:12px;padding:3px 10px;border-radius:999px;">Lv. ' + state.level + '</span><div style="width:120px;"><div style="display:flex;justify-content:space-between;font-size:9px;color:#e2e8f0;font-weight:700;margin-bottom:2px;"><span>EXP</span><span id="v55-exp-txt">' + state.exp + '/' + state.req + '</span></div><div style="height:7px;background:rgba(255,255,255,0.18);border-radius:999px;overflow:hidden;"><div id="v55-exp-bar" style="width:' + Math.min(100, (state.exp / state.req) * 100) + '%;height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);transition:width 0.2s;"></div></div></div>';
-
-  function mount() {
-    if (!document.getElementById('v58-lv-exp-hud')) document.body.appendChild(hud);
-    let lastHp = null;
-    setInterval(() => {
-      if (typeof player !== 'undefined') player.level = state.level;
-      const ms = window.__monsters || [];
-      const hpSum = ms.reduce((a, m) => a + Math.max(0, m.hp || 0), 0);
-      if (lastHp !== null && hpSum < lastHp) {
-        state.exp += Math.min(40, Math.round((lastHp - hpSum) * 0.7));
-        while (state.exp >= state.req) {
-          state.exp -= state.req;
-          state.level += 1;
-          state.req = Math.round(state.req * 1.25);
-        }
-        save();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  let lastHp = null;
+  setInterval(() => {
+    if (typeof player !== 'undefined') player.level = state.level;
+    const ms = window.__monsters || [];
+    const hpSum = ms.reduce((a, m) => a + Math.max(0, m.hp || 0), 0);
+    if (lastHp !== null && hpSum < lastHp) {
+      state.exp += Math.min(40, Math.round((lastHp - hpSum) * 0.7));
+      while (state.exp >= state.req) {
+        state.exp -= state.req;
+        state.level += 1;
+        state.req = Math.round(state.req * 1.25);
       }
-      lastHp = hpSum;
-      const lvEl = document.getElementById('v55-lv');
-      const txtEl = document.getElementById('v55-exp-txt');
-      const barEl = document.getElementById('v55-exp-bar');
-      if (lvEl) lvEl.textContent = 'Lv. ' + state.level;
-      if (txtEl) txtEl.textContent = state.exp + '/' + state.req;
-      if (barEl) barEl.style.width = Math.min(100, (state.exp / state.req) * 100) + '%';
-    }, 200);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
-  else mount();
+      save();
+    }
+    lastHp = hpSum;
+    const lvEl = document.getElementById('v59-lv');
+    const txtEl = document.getElementById('v59-exp-txt');
+    const barEl = document.getElementById('v59-exp-bar');
+    if (lvEl) lvEl.textContent = 'Lv. ' + state.level;
+    if (txtEl) txtEl.textContent = state.exp + '/' + state.req;
+    if (barEl) barEl.style.width = Math.min(100, (state.exp / state.req) * 100) + '%';
+  }, 200);
 })();
 </script>
 </body>
