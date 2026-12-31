@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BYou Master - Modern City Plaza Arena v54</title>
+  <title>BYou Master - Modern City Plaza Arena v55</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -503,7 +503,7 @@
   
     /* Custom Sprite HUD (15011.png) */
     #joystick-base {
-      background: url('./hud-joystick.png?v=54') center/contain no-repeat !important;
+      background: url('./hud-joystick.png?v=55') center/contain no-repeat !important;
       border: none !important;
       box-shadow: none !important;
     }
@@ -520,29 +520,29 @@
     .skill-fill,
     #ult-fill-bar { display: none !important; }
     #btn-attack {
-      background: url('./hud-attack.png?v=54') center/contain no-repeat !important;
+      background: url('./hud-attack.png?v=55') center/contain no-repeat !important;
       width: 96px !important; height: 96px !important;
       right: 16px !important; bottom: 18px !important;
     }
     #btn-dash {
-      background: url('./hud-ultimate.png?v=54') center/contain no-repeat !important;
+      background: url('./hud-ultimate.png?v=55') center/contain no-repeat !important;
       width: 72px !important; height: 72px !important;
       right: 26px !important; bottom: 124px !important;
     }
     #btn-jump {
-      background: url('./hud-jump.png?v=54') center/contain no-repeat !important;
+      background: url('./hud-jump.png?v=55') center/contain no-repeat !important;
       width: 66px !important; height: 66px !important;
       right: 108px !important; bottom: 96px !important;
     }
     #btn-run {
-      background: url('./hud-blink.png?v=54') center/contain no-repeat !important;
+      background: url('./hud-blink.png?v=55') center/contain no-repeat !important;
       width: 64px !important; height: 64px !important;
       right: 118px !important; bottom: 20px !important;
     }
     #bottom-skill-bar { gap: 10px !important; bottom: 16px !important; }
-    #btn-skill-blink { background: url('./hud-double.png?v=54') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
-    #btn-skill-debuff { background: url('./hud-heal.png?v=54') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
-    #btn-skill-burst { background: url('./hud-recall.png?v=54') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-blink { background: url('./hud-double.png?v=55') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-debuff { background: url('./hud-heal.png?v=55') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-burst { background: url('./hud-recall.png?v=55') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
     /* Gunakan garis kuning bawaan gambar (Blink & Ultimate) dengan mask conic-gradient */
     .hud-cd-sweep {
       position: absolute;
@@ -752,7 +752,7 @@
     const spriteImg = new Image();
     spriteImg.onload = () => { spriteLoaded = true; };
     spriteImg.onerror = () => { spriteLoaded = false; };
-    spriteImg.src = './bayu-sprite.png?v=54';
+    spriteImg.src = './bayu-sprite.png?v=55';
 
     const config = {
       heroScale: 0.125,
@@ -769,14 +769,14 @@
       const { w: vw, h: vh } = getViewportSize();
       const aspect = vw / Math.max(1, vh);
       if (aspect < 1.35) {
-        config.camZoom = 1.24;
-        config.heroScale = 0.122;
+        config.camZoom = 2.30;
+        config.heroScale = 0.130;
       } else if (aspect < 1.75) {
-        config.camZoom = 1.16;
-        config.heroScale = 0.142;
+        config.camZoom = 2.00;
+        config.heroScale = 0.150;
       } else {
-        config.camZoom = 1.08;
-        config.heroScale = 0.162;
+        config.camZoom = 1.80;
+        config.heroScale = 0.175;
       }
     }
 
@@ -1162,31 +1162,31 @@
       ctx.ellipse(WORLD_W * FOUNTAIN.cx, WORLD_H * FOUNTAIN.cy, WORLD_W * FOUNTAIN.rx * 0.80, WORLD_H * FOUNTAIN.ry * 0.76, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // v54: Riak & percikan air mancur hidup (mengikuti FOUNTAIN)
+      // v55: Riak & percikan air mancur hidup
       const fcx = WORLD_W * FOUNTAIN.cx;
       const fcy = WORLD_H * FOUNTAIN.cy;
       const frx = WORLD_W * FOUNTAIN.rx * 0.78;
       const fry = WORLD_H * FOUNTAIN.ry * 0.74;
       const tNow = performance.now() * 0.001;
-      for (let r = 0; r < 2; r++) {
-        const phase = (tNow * 0.65 + r * 0.5) % 1;
+      for (let r = 0; r < 3; r++) {
+        const phase = (tNow * 0.75 + r * 0.33) % 1;
         ctx.save();
-        ctx.strokeStyle = `rgba(224, 242, 254, ${(1 - phase) * 0.55})`;
-        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = `rgba(224, 242, 254, ${(1 - phase) * 0.75})`;
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.ellipse(fcx, fcy, frx * (0.2 + phase * 0.8), fry * (0.2 + phase * 0.8), 0, 0, Math.PI * 2);
+        ctx.ellipse(fcx, fcy, frx * (0.18 + phase * 0.82), fry * (0.18 + phase * 0.82), 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
-      for (let i = 0; i < 16; i++) {
-        const ang = (i / 16) * Math.PI * 2 + tNow * 0.9;
-        const life = (tNow * 1.15 + i * 0.17) % 1;
-        const rad = life * frx * 0.72;
+      for (let i = 0; i < 20; i++) {
+        const ang = (i / 20) * Math.PI * 2 + tNow * 1.1;
+        const life = (tNow * 1.25 + i * 0.13) % 1;
+        const rad = life * frx * 0.75;
         const px = fcx + Math.cos(ang) * rad;
-        const py = fcy - 10 + Math.sin(ang) * (rad * 0.55) - Math.sin(life * Math.PI) * 26;
-        ctx.fillStyle = `rgba(240, 249, 255, ${(1 - life) * 0.85})`;
+        const py = fcy - 12 + Math.sin(ang) * (rad * 0.55) - Math.sin(life * Math.PI) * 32;
+        ctx.fillStyle = `rgba(240, 249, 255, ${(1 - life) * 0.92})`;
         ctx.beginPath();
-        ctx.arc(px, py, 2.2 + (1 - life) * 1.8, 0, Math.PI * 2);
+        ctx.arc(px, py, 2.4 + (1 - life) * 2.0, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -1405,19 +1405,35 @@
         ctx.rotate(atkTilt);
         ctx.scale(flipFactor * atkSquash, 2 - atkSquash);
         ctx.drawImage(spriteImg, col * cw + inset, row * ch + inset, cw - inset * 2, ch - inset * 2, -drawW / 2, -drawH + 10, drawW, drawH);
-        if (player.state === 'attack' && player.hand === 'right' && atk.active) {
-          const spin = atk.t * Math.PI * 2;
-          ctx.save();
-          ctx.translate(0, -drawH * 0.42);
-          ctx.rotate(spin);
-          ctx.fillStyle = '#fde047';
-          ctx.beginPath();
-          ctx.moveTo(drawW * 0.18, -3);
-          ctx.lineTo(drawW * 0.62, 0);
-          ctx.lineTo(drawW * 0.18, 3);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
+        if (player.state === 'attack' && atk.active) {
+          if (player.hand === 'left') {
+            ctx.save();
+            ctx.translate(drawW * 0.12, -drawH * 0.48);
+            ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - atk.t * 0.5).toFixed(2)})`;
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, drawW * 0.52, -1.6 + atk.t * 1.4, 0.2 + atk.t * 1.6);
+            ctx.stroke();
+            ctx.restore();
+          } else if (player.hand === 'right') {
+            const spin = atk.t * Math.PI * 2;
+            ctx.save();
+            ctx.translate(0, -drawH * 0.44);
+            ctx.rotate(spin);
+            ctx.strokeStyle = 'rgba(253, 224, 71, 0.72)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, drawW * 0.56, 0, Math.PI * 1.25);
+            ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.moveTo(drawW * 0.16, -4);
+            ctx.lineTo(drawW * 0.72, 0);
+            ctx.lineTo(drawW * 0.16, 4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
         }
         ctx.restore();
       } else {
@@ -1839,7 +1855,7 @@
       if (!window.__ultVolleys) window.__ultVolleys = [];
       if (!window.__monsters) {
         const mImg = new Image();
-        mImg.src = './monster-sprite.png?v=54';
+        mImg.src = './monster-sprite.png?v=55';
         window.__monsterImg = mImg;
         window.__monsterImgLoaded = false;
         mImg.onload = () => { window.__monsterImgLoaded = true; }; mImg.onerror = () => { window.__monsterImgLoaded = false; };
@@ -2005,7 +2021,7 @@
           const cw = mImg.naturalWidth / 4;
           const ch = mImg.naturalHeight / 3;
           const drawH = 34;
-          const drawW = drawH * (cw / ch) * 1.22;
+          const drawW = drawH * (cw / ch) * 1.45;
           ctx.save();
           if (m.facing < 0) ctx.scale(-1, 1);
           ctx.drawImage(mImg, col * cw, row * ch, cw, ch, -drawW / 2, -drawH + 14, drawW, drawH);
@@ -2376,31 +2392,49 @@
 
 <script>
 (function() {
+  const KEY = 'byou_master_exp_v55';
+  let state = { level: 5, exp: 0, req: 100 };
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+  } catch (e) {}
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
   const hud = document.createElement('div');
-  hud.id = 'v54-lv-exp-hud';
-  hud.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:2147483640;display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.78);border:1px solid rgba(251,191,36,0.55);padding:5px 10px 5px 6px;border-radius:999px;pointer-events:none;font-family:system-ui,sans-serif;';
-  hud.innerHTML = '<span id="v54-lv" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:900;font-size:12px;padding:3px 9px;border-radius:999px;">Lv. 5</span><div style="width:110px;"><div style="display:flex;justify-content:space-between;font-size:9px;color:#e2e8f0;font-weight:700;margin-bottom:2px;"><span>EXP</span><span id="v54-exp-txt">0/100</span></div><div style="height:6px;background:rgba(255,255,255,0.16);border-radius:999px;overflow:hidden;"><div id="v54-exp-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);"></div></div></div>';
-  document.addEventListener('DOMContentLoaded', () => {
-    document.body.appendChild(hud);
-    let exp = 0, req = 100, lastHp = null;
+  hud.id = 'v55-lv-exp-hud';
+  hud.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:2147483640;display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.84);border:1.5px solid rgba(251,191,36,0.7);padding:5px 12px 5px 6px;border-radius:999px;pointer-events:none;font-family:system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,0.45);';
+  hud.innerHTML = '<span id="v55-lv" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:900;font-size:12px;padding:3px 10px;border-radius:999px;">Lv. ' + state.level + '</span><div style="width:120px;"><div style="display:flex;justify-content:space-between;font-size:9px;color:#e2e8f0;font-weight:700;margin-bottom:2px;"><span>EXP</span><span id="v55-exp-txt">' + state.exp + '/' + state.req + '</span></div><div style="height:7px;background:rgba(255,255,255,0.18);border-radius:999px;overflow:hidden;"><div id="v55-exp-bar" style="width:' + Math.min(100, (state.exp / state.req) * 100) + '%;height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);transition:width 0.2s;"></div></div></div>';
+
+  function mount() {
+    if (!document.getElementById('v55-lv-exp-hud')) document.body.appendChild(hud);
+    let lastHp = null;
     setInterval(() => {
-      if (typeof player === 'undefined') return;
-      const lv = player.level || 5;
+      if (typeof player !== 'undefined') player.level = state.level;
       const ms = window.__monsters || [];
       const hpSum = ms.reduce((a, m) => a + Math.max(0, m.hp || 0), 0);
       if (lastHp !== null && hpSum < lastHp) {
-        exp += Math.min(35, Math.round((lastHp - hpSum) * 0.6));
-        while (exp >= req) { exp -= req; player.level = (player.level || 5) + 1; req = Math.round(req * 1.25); }
+        state.exp += Math.min(40, Math.round((lastHp - hpSum) * 0.7));
+        while (state.exp >= state.req) {
+          state.exp -= state.req;
+          state.level += 1;
+          state.req = Math.round(state.req * 1.25);
+        }
+        save();
       }
       lastHp = hpSum;
-      const lvEl = document.getElementById('v54-lv');
-      const txtEl = document.getElementById('v54-exp-txt');
-      const barEl = document.getElementById('v54-exp-bar');
-      if (lvEl) lvEl.textContent = 'Lv. ' + (player.level || lv);
-      if (txtEl) txtEl.textContent = exp + '/' + req;
-      if (barEl) barEl.style.width = Math.min(100, (exp / req) * 100) + '%';
-    }, 220);
-  });
+      const lvEl = document.getElementById('v55-lv');
+      const txtEl = document.getElementById('v55-exp-txt');
+      const barEl = document.getElementById('v55-exp-bar');
+      if (lvEl) lvEl.textContent = 'Lv. ' + state.level;
+      if (txtEl) txtEl.textContent = state.exp + '/' + state.req;
+      if (barEl) barEl.style.width = Math.min(100, (state.exp / state.req) * 100) + '%';
+    }, 200);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
 })();
 </script>
 </body>
