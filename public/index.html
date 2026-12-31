@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BYou Master - Modern City Plaza Arena v63</title>
+  <title>BYou Master - Modern City Plaza Arena v64</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -503,7 +503,7 @@
   
     /* Custom Sprite HUD (15011.png) */
     #joystick-base {
-      background: url('./hud-joystick.png?v=63') center/contain no-repeat !important;
+      background: url('./hud-joystick.png?v=64') center/contain no-repeat !important;
       border: none !important;
       box-shadow: none !important;
     }
@@ -520,29 +520,29 @@
     .skill-fill,
     #ult-fill-bar { display: none !important; }
     #btn-attack {
-      background: url('./hud-attack.png?v=63') center/contain no-repeat !important;
+      background: url('./hud-attack.png?v=64') center/contain no-repeat !important;
       width: 96px !important; height: 96px !important;
       right: 16px !important; bottom: 18px !important;
     }
     #btn-dash {
-      background: url('./hud-ultimate.png?v=63') center/contain no-repeat !important;
+      background: url('./hud-ultimate.png?v=64') center/contain no-repeat !important;
       width: 72px !important; height: 72px !important;
       right: 26px !important; bottom: 124px !important;
     }
     #btn-jump {
-      background: url('./hud-jump.png?v=63') center/contain no-repeat !important;
+      background: url('./hud-jump.png?v=64') center/contain no-repeat !important;
       width: 66px !important; height: 66px !important;
       right: 108px !important; bottom: 96px !important;
     }
     #btn-run {
-      background: url('./hud-blink.png?v=63') center/contain no-repeat !important;
+      background: url('./hud-blink.png?v=64') center/contain no-repeat !important;
       width: 64px !important; height: 64px !important;
       right: 118px !important; bottom: 20px !important;
     }
     #bottom-skill-bar { gap: 10px !important; bottom: 16px !important; }
-    #btn-skill-blink { background: url('./hud-double.png?v=63') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
-    #btn-skill-debuff { background: url('./hud-heal.png?v=63') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
-    #btn-skill-burst { background: url('./hud-recall.png?v=63') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-blink { background: url('./hud-double.png?v=64') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-debuff { background: url('./hud-heal.png?v=64') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-burst { background: url('./hud-recall.png?v=64') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
     /* Gunakan garis kuning bawaan gambar (Blink & Ultimate) dengan mask conic-gradient */
     .hud-cd-sweep {
       position: absolute;
@@ -615,12 +615,12 @@
 
     <div id="top-bar" style="pointer-events:none;">
       <div class="hud-group" style="gap:0;">
-        <div id="v63-lv-exp-hud" style="display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.88);border:1.5px solid rgba(251,191,36,0.8);padding:5px 12px 5px 6px;border-radius:999px;font-family:system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,0.45);">
+        <div id="v64-lv-exp-hud" style="display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.88);border:1.5px solid rgba(251,191,36,0.8);padding:5px 12px 5px 6px;border-radius:999px;font-family:system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,0.45);">
           <span id="v59-lv" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:900;font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap;">Lv. 5</span>
           <div style="width:128px;">
             <div style="display:flex;justify-content:space-between;font-size:9px;color:#e2e8f0;font-weight:700;margin-bottom:2px;">
               <span>EXP</span>
-              <span id="v59-exp-txt">0/100</span>
+              <span id="v59-exp-txt">0/200</span>
             </div>
             <div style="height:7px;background:rgba(255,255,255,0.2);border-radius:999px;overflow:hidden;">
               <div id="v59-exp-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);transition:width 0.2s;"></div>
@@ -754,7 +754,7 @@
     const spriteImg = new Image();
     spriteImg.onload = () => { spriteLoaded = true; };
     spriteImg.onerror = () => { spriteLoaded = false; };
-    spriteImg.src = './bayu-sprite.png?v=63';
+    spriteImg.src = './bayu-sprite.png?v=64';
 
     const config = {
       heroScale: 0.125,
@@ -896,7 +896,7 @@
       comboWindow: 0,
       hand: 'left',
       energy: 100,
-      level: 5,
+      level: 1,
       ultLevel: 3
     };
 
@@ -1692,6 +1692,47 @@
         ctx.restore();
       }
       drawHero();
+      // Render efek angin / debu / kabut asap tipis Ultimate
+      if (window.__ultFx && window.__ultFx.length > 0) {
+        for (let i = window.__ultFx.length - 1; i >= 0; i--) {
+          const f = window.__ultFx[i];
+          f.life += dt;
+          if (f.life >= f.maxLife) { window.__ultFx.splice(i, 1); continue; }
+          const p = f.life / f.maxLife;
+          const a = f.alpha * (1 - p);
+          ctx.save();
+          if (f.type === 'ring') {
+            const rx = f.r + (f.maxR - f.r) * (1 - (1 - p) * (1 - p));
+            ctx.strokeStyle = `rgba(226, 232, 240, ${a.toFixed(3)})`;
+            ctx.lineWidth = 2.5 * (1 - p * 0.6);
+            ctx.beginPath();
+            ctx.ellipse(f.x, f.y, rx, rx * 0.46, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (f.type === 'wind') {
+            f.x += f.vx * dt;
+            f.y += f.vy * dt;
+            ctx.strokeStyle = `rgba(241, 245, 249, ${a.toFixed(3)})`;
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(f.x, f.y);
+            ctx.lineTo(f.x + Math.cos(f.ang) * f.r, f.y + Math.sin(f.ang) * f.r * 0.5);
+            ctx.stroke();
+          } else {
+            f.x += f.vx * dt;
+            f.y += f.vy * dt;
+            const curR = f.r * (1 + p * 0.9);
+            const g = ctx.createRadialGradient(f.x, f.y, 1, f.x, f.y, curR);
+            g.addColorStop(0, `rgba(226, 232, 240, ${a.toFixed(3)})`);
+            g.addColorStop(1, 'rgba(226, 232, 240, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, curR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
       // Render Ultimate falling dagger volley (4-frame horizontal sprite sheet)
       if (window.__ultVolleys && window.__ultVolleys.length > 0) {
         const uImg = window.__ultDaggerImg;
@@ -1702,7 +1743,7 @@
           const t = Math.min(1, v.progress);
           const ease = t * t; // makin cepat meluncur ke bawah
           const curX = v.x + (v.targetX - v.x) * ease;
-          const curY = (v.targetY - 260) + 260 * ease;
+          const curY = (v.targetY - 190) + 190 * ease;
           const frame = Math.min(3, Math.floor(t * 4));
 
           ctx.save();
@@ -1720,13 +1761,34 @@
           // Saat mengenai monster di bawah
           if (t >= 0.85 && !v.hit) {
             v.hit = true;
+            if (!window.__ultFx) window.__ultFx = [];
+            // Cincin hembusan angin tipis
+            window.__ultFx.push({ type: 'ring', x: v.targetX, y: v.targetY, r: 12, maxR: 78, life: 0, maxLife: 0.42, alpha: 0.42 });
+            // Debu & kabut asap tipis menyebar ke samping
+            for (let k = 0; k < 14; k++) {
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 25 + Math.random() * 55;
+              const isWind = k < 5;
+              window.__ultFx.push({
+                type: isWind ? 'wind' : 'mist',
+                x: v.targetX + Math.cos(ang) * 8,
+                y: v.targetY + Math.sin(ang) * 4,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd * 0.4 - (isWind ? 0 : 12 + Math.random() * 14),
+                r: isWind ? (18 + Math.random() * 14) : (10 + Math.random() * 12),
+                ang: ang,
+                life: 0,
+                maxLife: isWind ? (0.32 + Math.random() * 0.14) : (0.55 + Math.random() * 0.35),
+                alpha: isWind ? 0.35 : 0.24
+              });
+            }
             const ms = window.__monsters || [];
             const heroLv = player.level || 5;
             const ultLv = player.ultLevel || 3;
             for (const m of ms) {
               if (m.hp <= 0) continue;
               const mLv = m.level || 1;
-              if (Math.hypot(m.x - v.targetX, m.y - v.targetY) <= 135) {
+              if (Math.hypot(m.x - v.targetX, m.y - v.targetY) <= 92) {
                 const canExecute = (heroLv + ultLv) >= (mLv + 2);
                 m.hp = canExecute ? 0 : Math.max(0, m.hp - 75);
                 m.hitFlash = 0.45;
@@ -1918,7 +1980,7 @@
       if (!window.__ultVolleys) window.__ultVolleys = [];
       if (!window.__monsters) {
         const mImg = new Image();
-        mImg.src = './monster-sprite.png?v=63';
+        mImg.src = './monster-sprite.png?v=64';
         window.__monsterImg = mImg;
         window.__monsterImgLoaded = false;
         mImg.onload = () => { window.__monsterImgLoaded = true; }; mImg.onerror = () => { window.__monsterImgLoaded = false; };
@@ -2318,14 +2380,24 @@
         player.state = 'attack'; player.vz = Math.max(player.vz || 0, 260); player.z = Math.max(player.z || 0, 10);
         player.attackDuration = 0.65; player.attackTime = 0.65; player.attackCooldown = 0.4; player.combo = 0;
         const ms = window.__monsters || [];
-        let targetX = player.x + dir * 56, targetY = player.y, bestD = Infinity;
+        let targetX = player.x + dir * 38, targetY = player.y, bestD = Infinity;
         for (const m of ms) {
           if (m.hp <= 0) continue;
           const d = Math.hypot(m.x - player.x, m.y - player.y);
-          if (d < bestD && d <= 150) { bestD = d; targetX = player.x + Math.max(-75, Math.min(75, m.x - player.x)); targetY = player.y + Math.max(-55, Math.min(55, m.y - player.y)); }
+          if (d < bestD && d <= 95) { bestD = d; targetX = player.x + Math.max(-48, Math.min(48, m.x - player.x)); targetY = player.y + Math.max(-34, Math.min(34, m.y - player.y)); }
         }
         if (!window.__ultVolleys) window.__ultVolleys = [];
-        window.__ultVolleys.push({ x: targetX, y: targetY - 190, targetX, targetY, progress: 0, duration: 0.52, hit: false, facing: dir });
+        window.__ultVolleys.push({ x: targetX, y: targetY - 150, targetX, targetY, progress: 0, duration: 0.48, hit: false, facing: dir });
+        if (!window.__ultFx) window.__ultFx = [];
+        // Efek awal hembusan angin & kabut tipis di titik peluncuran
+        for (let i = 0; i < 6; i++) {
+          const ang = (Math.PI * 2 * i) / 6 + Math.random() * 0.4;
+          window.__ultFx.push({
+            type: 'mist', x: player.x + Math.cos(ang) * 10, y: player.y + Math.sin(ang) * 6,
+            vx: Math.cos(ang) * 28, vy: -8 - Math.random() * 14, r: 10 + Math.random() * 8,
+            life: 0, maxLife: 0.55 + Math.random() * 0.25, alpha: 0.28
+          });
+        }
       }
       window.triggerUltimate = triggerUltimate;
       if (ultBtnEl) {
@@ -2455,28 +2527,52 @@
 
 <script>
 (function() {
-  const KEY = 'byou_master_exp_v63';
-  let state = { level: 5, exp: 0, req: 100 };
+  const KEY = 'byou_master_exp_v64';
+  // Lv 1 -> Lv 2 butuh 200 EXP (10 EXP per monster mati = minimal 20 monster)
+  // Level berikutnya naik bertahap: +40% per level (dibulatkan kelipatan 10)
+  function reqForLevel(lv) {
+    if (lv <= 1) return 200;
+    return Math.round((200 * Math.pow(1.4, lv - 1)) / 10) * 10;
+  }
+  const EXP_PER_KILL = 10;
+  let state = { level: 1, exp: 0, req: reqForLevel(1), kills: 0 };
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) state = { ...state, ...JSON.parse(raw) };
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...state, ...parsed };
+      if (!state.req || state.req < reqForLevel(state.level)) {
+        state.req = reqForLevel(state.level);
+      }
+    }
   } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-  let lastHp = null;
+
+  // Lacak HP tiap monster agar EXP hanya naik saat monster benar-benar mati (kill)
+  const prevHp = new WeakMap();
   setInterval(() => {
     if (typeof player !== 'undefined') player.level = state.level;
     const ms = window.__monsters || [];
-    const hpSum = ms.reduce((a, m) => a + Math.max(0, m.hp || 0), 0);
-    if (lastHp !== null && hpSum < lastHp) {
-      state.exp += Math.min(40, Math.round((lastHp - hpSum) * 0.7));
+    let gained = 0;
+    for (const m of ms) {
+      if (!m || typeof m !== 'object') continue;
+      const curHp = Math.max(0, m.hp || 0);
+      const oldHp = prevHp.has(m) ? prevHp.get(m) : curHp;
+      if (oldHp > 0 && curHp === 0) {
+        state.kills = (state.kills || 0) + 1;
+        gained += EXP_PER_KILL;
+      }
+      prevHp.set(m, curHp);
+    }
+    if (gained > 0) {
+      state.exp += gained;
       while (state.exp >= state.req) {
         state.exp -= state.req;
         state.level += 1;
-        state.req = Math.round(state.req * 1.25);
+        state.req = reqForLevel(state.level);
       }
       save();
     }
-    lastHp = hpSum;
     const lvEl = document.getElementById('v59-lv');
     const txtEl = document.getElementById('v59-exp-txt');
     const barEl = document.getElementById('v59-exp-bar');
