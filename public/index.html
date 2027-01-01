@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BYou Master - Modern City Plaza Arena v71</title>
+  <title>BYou Master - Modern City Plaza Arena v72</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -504,7 +504,7 @@
   
     /* Custom Sprite HUD (15011.png) */
     #joystick-base {
-      background: url('./hud-joystick.png?v=71') center/contain no-repeat !important;
+      background: url('./hud-joystick.png?v=72') center/contain no-repeat !important;
       border: none !important;
       box-shadow: none !important;
     }
@@ -521,29 +521,29 @@
     .skill-fill,
     #ult-fill-bar { display: none !important; }
     #btn-attack {
-      background: url('./hud-attack.png?v=71') center/contain no-repeat !important;
+      background: url('./hud-attack.png?v=72') center/contain no-repeat !important;
       width: 96px !important; height: 96px !important;
       right: 16px !important; bottom: 18px !important;
     }
     #btn-dash {
-      background: url('./hud-ultimate.png?v=71') center/contain no-repeat !important;
+      background: url('./hud-ultimate.png?v=72') center/contain no-repeat !important;
       width: 72px !important; height: 72px !important;
       right: 26px !important; bottom: 124px !important;
     }
     #btn-jump {
-      background: url('./hud-jump.png?v=71') center/contain no-repeat !important;
+      background: url('./hud-jump.png?v=72') center/contain no-repeat !important;
       width: 66px !important; height: 66px !important;
       right: 108px !important; bottom: 96px !important;
     }
     #btn-run {
-      background: url('./hud-blink.png?v=71') center/contain no-repeat !important;
+      background: url('./hud-blink.png?v=72') center/contain no-repeat !important;
       width: 64px !important; height: 64px !important;
       right: 118px !important; bottom: 20px !important;
     }
     #bottom-skill-bar { gap: 10px !important; bottom: 16px !important; }
-    #btn-skill-blink { background: url('./hud-double.png?v=71') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
-    #btn-skill-debuff { background: url('./hud-heal.png?v=71') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
-    #btn-skill-burst { background: url('./hud-recall.png?v=71') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-blink { background: url('./hud-double.png?v=72') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-debuff { background: url('./hud-heal.png?v=72') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-burst { background: url('./hud-recall.png?v=72') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
     /* Gunakan garis kuning bawaan gambar (Blink & Ultimate) dengan mask conic-gradient */
     .hud-cd-sweep {
       position: absolute;
@@ -755,7 +755,7 @@
     const spriteImg = new Image();
     spriteImg.onload = () => { spriteLoaded = true; };
     spriteImg.onerror = () => { spriteLoaded = false; };
-    spriteImg.src = './bayu-sprite.png?v=71';
+    spriteImg.src = './bayu-sprite.png?v=72';
 
     const config = {
       heroScale: 0.125,
@@ -1834,7 +1834,7 @@ function isWalkable(x, y) {
             ps.pendingMap = null;
             window.__currentMap = ps.map;
             if (typeof bgImg !== 'undefined') {
-              bgImg.src = ps.map === 'hutan' ? './bg-hutan.jpg?v=71' : './bg-plaza.jpg?v=71';
+              bgImg.src = ps.map === 'hutan' ? './bg-hutan.jpg?v=72' : './bg-plaza.jpg?v=72';
             }
             // Posisi spawn yang aman di jalur utama tiap map
             if (typeof player !== 'undefined') {
@@ -2235,7 +2235,7 @@ function isWalkable(x, y) {
       if (!window.__ultVolleys) window.__ultVolleys = [];
       if (!window.__monsters) {
         const mImg = new Image();
-        mImg.src = './monster-sprite.png?v=71';
+        mImg.src = './monster-sprite.png?v=72';
         window.__monsterImg = mImg;
         window.__monsterImgLoaded = false;
         mImg.onload = () => { window.__monsterImgLoaded = true; }; mImg.onerror = () => { window.__monsterImgLoaded = false; };
@@ -3684,6 +3684,440 @@ function isWalkable(x, y) {
   }
 
   setInterval(stepDynamicMonsters, 80);
+})();
+</script>
+
+
+<style id="v72-ctrl-style">
+  #v72-ctrl-btn {
+    position: fixed !important;
+    top: 12px !important;
+    right: 12px !important;
+    z-index: 2147483640 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    background: linear-gradient(135deg, #0f172a, #1e293b) !important;
+    color: #fde047 !important;
+    border: 2px solid #f59e0b !important;
+    border-radius: 10px !important;
+    padding: 8px 13px !important;
+    font: 700 13px/1.1 system-ui, -apple-system, sans-serif !important;
+    cursor: pointer !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65) !important;
+    pointer-events: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  #v72-ctrl-btn:hover { background: #334155 !important; border-color: #fde047 !important; }
+  #v72-ctrl-modal {
+    display: none;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483646 !important;
+    background: rgba(2, 6, 23, 0.85) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 12px !important;
+    overflow-y: auto !important;
+  }
+  #v72-ctrl-modal.open { display: flex !important; }
+  #v72-ctrl-card {
+    width: 100%;
+    max-width: 560px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 2px solid rgba(251, 191, 36, 0.65);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+    font: 500 13px/1.35 system-ui, -apple-system, sans-serif;
+  }
+  #v72-ctrl-card h3 { margin: 0 0 6px; font-size: 16px; color: #fbbf24; }
+  #v72-bind-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 460px) {
+    #v72-bind-list { grid-template-columns: 1fr; }
+  }
+  .v72-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    background: rgba(30, 41, 59, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 8px;
+  }
+  .v72-key-btn {
+    min-width: 78px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(251,191,36,0.55);
+    background: #1e293b;
+    color: #fef08a;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .v72-key-btn.listening {
+    background: #d97706;
+    color: #0f172a;
+    border-color: #fde047;
+    box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.4);
+  }
+  #v72-vkb-wrap {
+    display: none;
+    margin: 10px 0 8px;
+    padding: 10px;
+    background: #020617;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 10px;
+  }
+  #v72-vkb-wrap.show { display: block; }
+  #v72-vkb-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #38bdf8;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .v72-vkb-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+  .v72-vk {
+    min-width: 30px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: #1e293b;
+    color: #f8fafc;
+    font: 700 12px/1 system-ui, sans-serif;
+    cursor: pointer;
+    user-select: none;
+  }
+  .v72-vk:hover, .v72-vk:active {
+    background: #f59e0b;
+    color: #0f172a;
+    border-color: #fde047;
+  }
+  .v72-vk.wide { min-width: 64px; }
+  .v72-vk.space { min-width: 140px; }
+  .v72-vk.arrow { background: #0f3a52; border-color: #38bdf8; color: #bae6fd; }
+  .v72-mouse-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 2px;
+    font-size: 12px;
+  }
+  .v72-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+  .v72-btn {
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid rgba(148,163,184,0.4);
+    background: #1e293b;
+    color: #f8fafc;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .v72-btn.primary { background: #f59e0b; border-color: #fde047; color: #0f172a; }
+  /* Hide old v70 button so there is only one crisp button */
+  #v70-ctrl-btn { display: none !important; }
+</style>
+
+<button id="v72-ctrl-btn" type="button" title="Pengaturan Keyboard & Mouse">⌨ Kontrol</button>
+
+<div id="v72-ctrl-modal" role="dialog" aria-modal="true" aria-label="Pengaturan Keyboard dan Mouse">
+  <div id="v72-ctrl-card">
+    <h3>⌨ Pengaturan Keyboard &amp; Mouse (v72)</h3>
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">
+      Klik salah satu tombol di bawah untuk memunculkan <b>Keyboard Virtual</b>, lalu pilih tombol di keyboard virtual (atau tekan tuts keyboard fisik).
+    </div>
+    <div id="v72-bind-list"></div>
+
+    <div id="v72-vkb-wrap">
+      <div id="v72-vkb-title">
+        <span id="v72-vkb-label">Pilih tombol...</span>
+        <button id="v72-vkb-cancel" class="v72-btn" type="button" style="padding:3px 8px;font-size:11px;">Batal</button>
+      </div>
+      <div id="v72-vkb-keys"></div>
+    </div>
+
+    <div class="v72-mouse-row">
+      <span>Klik Kiri Mouse = Serang (di Hutan)</span>
+      <input id="v72-mouse-atk" type="checkbox" checked />
+    </div>
+    <div class="v72-mouse-row">
+      <span>Klik Kanan Mouse = Blink / Arah</span>
+      <input id="v72-mouse-blink" type="checkbox" checked />
+    </div>
+    <div class="v72-actions">
+      <button id="v72-reset" class="v72-btn" type="button">Reset Default</button>
+      <button id="v72-close" class="v72-btn primary" type="button">Simpan &amp; Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  if (window.__v72ControlsInit) return;
+  window.__v72ControlsInit = true;
+
+  const STORAGE_KEY = 'byou_v72_keybinds_v1';
+  const DEFAULTS = {
+    up: 'KeyW',
+    down: 'KeyS',
+    left: 'KeyA',
+    right: 'KeyD',
+    attack: 'KeyJ',
+    jump: 'Space',
+    dash: 'ShiftLeft',
+    blink: 'KeyK',
+    burst: 'KeyL',
+    debuff: 'KeyU'
+  };
+  const LABELS = {
+    up: 'Gerak Atas',
+    down: 'Gerak Bawah',
+    left: 'Gerak Kiri',
+    right: 'Gerak Kanan',
+    attack: 'Serang',
+    jump: 'Lompat',
+    dash: 'Dash / Ultimate',
+    blink: 'Blink / Skill 1',
+    burst: 'Burst / Skill 2',
+    debuff: 'Debuff / Skill 3'
+  };
+
+  function prettyCode(code) {
+    if (!code) return '-';
+    if (code.startsWith('Key')) return code.slice(3);
+    if (code.startsWith('Digit')) return code.slice(5);
+    const map = {
+      ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
+      Space: 'SPACE', ShiftLeft: 'SHIFT', ShiftRight: 'R-SHIFT',
+      ControlLeft: 'CTRL', ControlRight: 'R-CTRL', Enter: 'ENTER'
+    };
+    return map[code] || code;
+  }
+
+  let binds = Object.assign({}, DEFAULTS);
+  let mouseAtk = true;
+  let mouseBlink = true;
+  let listeningAction = null;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && saved.binds) binds = Object.assign({}, DEFAULTS, saved.binds);
+    if (saved && typeof saved.mouseAtk === 'boolean') mouseAtk = saved.mouseAtk;
+    if (saved && typeof saved.mouseBlink === 'boolean') mouseBlink = saved.mouseBlink;
+  } catch (_) {}
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ binds, mouseAtk, mouseBlink }));
+    } catch (_) {}
+  }
+
+  function assignKey(code) {
+    if (!listeningAction) return;
+    binds[listeningAction] = code;
+    listeningAction = null;
+    saveState();
+    renderModalList();
+    updateVkbVisibility();
+  }
+
+  function buildVirtualKeyboard() {
+    const container = document.getElementById('v72-vkb-keys');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const rows = [
+      [['1','Digit1'],['2','Digit2'],['3','Digit3'],['4','Digit4'],['5','Digit5'],['6','Digit6'],['7','Digit7'],['8','Digit8'],['9','Digit9'],['0','Digit0']],
+      [['Q','KeyQ'],['W','KeyW'],['E','KeyE'],['R','KeyR'],['T','KeyT'],['Y','KeyY'],['U','KeyU'],['I','KeyI'],['O','KeyO'],['P','KeyP']],
+      [['A','KeyA'],['S','KeyS'],['D','KeyD'],['F','KeyF'],['G','KeyG'],['H','KeyH'],['J','KeyJ'],['K','KeyK'],['L','KeyL']],
+      [['Z','KeyZ'],['X','KeyX'],['C','KeyC'],['V','KeyV'],['B','KeyB'],['N','KeyN'],['M','KeyM'],['ENTER','Enter','wide']],
+      [['SHIFT','ShiftLeft','wide'],['SPACE','Space','space'],['CTRL','ControlLeft','wide']],
+      [['←','ArrowLeft','arrow'],['↑','ArrowUp','arrow'],['↓','ArrowDown','arrow'],['→','ArrowRight','arrow']]
+    ];
+
+    rows.forEach(r => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'v72-vkb-row';
+      r.forEach(k => {
+        const [label, code, cls] = k;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'v72-vk' + (cls ? ' ' + cls : '');
+        btn.textContent = label;
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          assignKey(code);
+        });
+        rowEl.appendChild(btn);
+      });
+      container.appendChild(rowEl);
+    });
+  }
+
+  function updateVkbVisibility() {
+    const wrap = document.getElementById('v72-vkb-wrap');
+    const lbl = document.getElementById('v72-vkb-label');
+    if (!wrap) return;
+    if (listeningAction) {
+      wrap.classList.add('show');
+      if (lbl) lbl.textContent = 'Pilih tombol untuk: ' + (LABELS[listeningAction] || listeningAction);
+    } else {
+      wrap.classList.remove('show');
+    }
+  }
+
+  function renderModalList() {
+    const wrap = document.getElementById('v72-bind-list');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    Object.keys(LABELS).forEach(act => {
+      const row = document.createElement('div');
+      row.className = 'v72-row';
+      const lbl = document.createElement('span');
+      lbl.textContent = LABELS[act];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'v72-key-btn' + (listeningAction === act ? ' listening' : '');
+      btn.textContent = listeningAction === act ? 'Pilih...' : prettyCode(binds[act]);
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        listeningAction = act;
+        renderModalList();
+        updateVkbVisibility();
+      });
+      row.appendChild(lbl);
+      row.appendChild(btn);
+      wrap.appendChild(row);
+    });
+    const mAtk = document.getElementById('v72-mouse-atk');
+    const mBlnk = document.getElementById('v72-mouse-blink');
+    if (mAtk) mAtk.checked = mouseAtk;
+    if (mBlnk) mBlnk.checked = mouseBlink;
+  }
+
+  const modal = document.getElementById('v72-ctrl-modal');
+  const openBtn = document.getElementById('v72-ctrl-btn');
+  const closeBtn = document.getElementById('v72-close');
+  const resetBtn = document.getElementById('v72-reset');
+  const cancelVkb = document.getElementById('v72-vkb-cancel');
+
+  buildVirtualKeyboard();
+
+  if (openBtn && modal) {
+    openBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      listeningAction = null;
+      renderModalList();
+      updateVkbVisibility();
+      modal.classList.add('open');
+    });
+  }
+  if (cancelVkb) {
+    cancelVkb.addEventListener('click', () => {
+      listeningAction = null;
+      renderModalList();
+      updateVkbVisibility();
+    });
+  }
+  if (closeBtn && modal) {
+    closeBtn.addEventListener('click', () => {
+      const mAtk = document.getElementById('v72-mouse-atk');
+      const mBlnk = document.getElementById('v72-mouse-blink');
+      mouseAtk = !!(mAtk && mAtk.checked);
+      mouseBlink = !!(mBlnk && mBlnk.checked);
+      listeningAction = null;
+      saveState();
+      updateVkbVisibility();
+      modal.classList.remove('open');
+    });
+  }
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      binds = Object.assign({}, DEFAULTS);
+      mouseAtk = true;
+      mouseBlink = true;
+      listeningAction = null;
+      saveState();
+      renderModalList();
+      updateVkbVisibility();
+    });
+  }
+
+  function clickBtn(id) {
+    const el = document.getElementById(id);
+    if (el && el.style.display !== 'none') el.click();
+  }
+  function canCombat() {
+    const inHutan = (window.__currentMap === 'hutan');
+    const ms = window.__monsters || [];
+    return inHutan && ms.some(m => m && (m.hp || 0) > 0);
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (listeningAction) {
+      e.preventDefault();
+      e.stopPropagation();
+      assignKey(e.code || e.key);
+      return;
+    }
+    if (modal && modal.classList.contains('open')) {
+      if (e.code === 'Escape') {
+        listeningAction = null;
+        updateVkbVisibility();
+        modal.classList.remove('open');
+      }
+      return;
+    }
+    const code = e.code;
+    if (canCombat()) {
+      if (code === binds.attack) clickBtn('btn-attack');
+      else if (code === binds.jump) clickBtn('btn-jump');
+      else if (code === binds.dash) clickBtn('btn-dash');
+      else if (code === binds.blink) clickBtn('btn-skill-blink');
+      else if (code === binds.burst) clickBtn('btn-skill-burst');
+      else if (code === binds.debuff) clickBtn('btn-skill-debuff');
+    }
+  }, true);
+
+  window.addEventListener('contextmenu', (e) => {
+    if (e.target && e.target.closest && e.target.closest('#v72-ctrl-modal, #v72-ctrl-btn')) return;
+    if (mouseBlink && canCombat()) {
+      e.preventDefault();
+      clickBtn('btn-skill-blink');
+    }
+  });
+
+  window.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    if (e.target && e.target.closest && e.target.closest('#v72-ctrl-modal, #v72-ctrl-btn, button, input')) return;
+    if (mouseAtk && canCombat()) {
+      clickBtn('btn-attack');
+    }
+  });
 })();
 </script>
 
