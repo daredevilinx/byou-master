@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BYou Master - Modern City Plaza Arena v66</title>
+  <title>BYou Master - Modern City Plaza Arena v69</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -503,7 +503,7 @@
   
     /* Custom Sprite HUD (15011.png) */
     #joystick-base {
-      background: url('./hud-joystick.png?v=66') center/contain no-repeat !important;
+      background: url('./hud-joystick.png?v=69') center/contain no-repeat !important;
       border: none !important;
       box-shadow: none !important;
     }
@@ -520,29 +520,29 @@
     .skill-fill,
     #ult-fill-bar { display: none !important; }
     #btn-attack {
-      background: url('./hud-attack.png?v=66') center/contain no-repeat !important;
+      background: url('./hud-attack.png?v=69') center/contain no-repeat !important;
       width: 96px !important; height: 96px !important;
       right: 16px !important; bottom: 18px !important;
     }
     #btn-dash {
-      background: url('./hud-ultimate.png?v=66') center/contain no-repeat !important;
+      background: url('./hud-ultimate.png?v=69') center/contain no-repeat !important;
       width: 72px !important; height: 72px !important;
       right: 26px !important; bottom: 124px !important;
     }
     #btn-jump {
-      background: url('./hud-jump.png?v=66') center/contain no-repeat !important;
+      background: url('./hud-jump.png?v=69') center/contain no-repeat !important;
       width: 66px !important; height: 66px !important;
       right: 108px !important; bottom: 96px !important;
     }
     #btn-run {
-      background: url('./hud-blink.png?v=66') center/contain no-repeat !important;
+      background: url('./hud-blink.png?v=69') center/contain no-repeat !important;
       width: 64px !important; height: 64px !important;
       right: 118px !important; bottom: 20px !important;
     }
     #bottom-skill-bar { gap: 10px !important; bottom: 16px !important; }
-    #btn-skill-blink { background: url('./hud-double.png?v=66') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
-    #btn-skill-debuff { background: url('./hud-heal.png?v=66') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
-    #btn-skill-burst { background: url('./hud-recall.png?v=66') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-blink { background: url('./hud-double.png?v=69') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-debuff { background: url('./hud-heal.png?v=69') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
+    #btn-skill-burst { background: url('./hud-recall.png?v=69') center/contain no-repeat !important; width: 52px !important; height: 52px !important; }
     /* Gunakan garis kuning bawaan gambar (Blink & Ultimate) dengan mask conic-gradient */
     .hud-cd-sweep {
       position: absolute;
@@ -615,7 +615,7 @@
 
     <div id="top-bar" style="pointer-events:none;">
       <div class="hud-group" style="gap:0;">
-        <div id="v66-lv-exp-hud" style="display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.88);border:1.5px solid rgba(251,191,36,0.8);padding:5px 12px 5px 6px;border-radius:999px;font-family:system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,0.45);">
+        <div id="v69-lv-exp-hud" style="display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.88);border:1.5px solid rgba(251,191,36,0.8);padding:5px 12px 5px 6px;border-radius:999px;font-family:system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,0.45);">
           <span id="v59-lv" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:900;font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap;">Lv. 5</span>
           <div style="width:128px;">
             <div style="display:flex;justify-content:space-between;font-size:9px;color:#e2e8f0;font-weight:700;margin-bottom:2px;">
@@ -754,7 +754,7 @@
     const spriteImg = new Image();
     spriteImg.onload = () => { spriteLoaded = true; };
     spriteImg.onerror = () => { spriteLoaded = false; };
-    spriteImg.src = './bayu-sprite.png?v=66';
+    spriteImg.src = './bayu-sprite.png?v=69';
 
     const config = {
       heroScale: 0.125,
@@ -845,12 +845,11 @@
         function isHutanWalkable(x, y) {
       const nx = x / WORLD_W, ny = y / WORLD_H;
       // Portal pojok kiri bawah
-      if (Math.hypot(x - 250, y - 805) <= 68) return true;
-      // Area tengah & jalan setapak utama
-      if (nx > 0.14 && nx < 0.88 && ny > 0.25 && ny < 0.94) {
-        // Blokir sungai kanan atas/tengah kecuali jembatan
-        const inRiver = (nx > 0.56 && nx < 0.96 && ny > 0.16 && ny < 0.68);
-        const onBridge = (nx > 0.63 && nx < 0.80 && ny > 0.26 && ny < 0.48);
+      if (Math.hypot(x - 250, y - 805) <= 84) return true;
+      // v69: Area hutan diperluas agar leluasa untuk 50 monster
+      if (nx > 0.05 && nx < 0.95 && ny > 0.18 && ny < 0.96) {
+        const inRiver = (nx > 0.58 && nx < 0.95 && ny > 0.16 && ny < 0.62);
+        const onBridge = (nx > 0.63 && nx < 0.81 && ny > 0.25 && ny < 0.50);
         if (inRiver && !onBridge) return false;
         return true;
       }
@@ -1826,7 +1825,7 @@ function isWalkable(x, y) {
             ps.pendingMap = null;
             window.__currentMap = ps.map;
             if (typeof bgImg !== 'undefined') {
-              bgImg.src = ps.map === 'hutan' ? './bg-hutan.jpg?v=66' : './bg-plaza.jpg?v=66';
+              bgImg.src = ps.map === 'hutan' ? './bg-hutan.jpg?v=69' : './bg-plaza.jpg?v=69';
             }
             // Posisi spawn yang aman di jalur utama tiap map
             if (typeof player !== 'undefined') {
@@ -1857,8 +1856,13 @@ function isWalkable(x, y) {
                 });
               }
             }
+            if (ps.map === 'hutan') {
+              if (typeof window.__spawnHutanMonsters === 'function') window.__spawnHutanMonsters(50);
+            } else {
+              window.__monsters = [];
+            }
             window.__mapToast = {
-              text: ps.map === 'hutan' ? 'Memasuki Area Hutan' : 'Kembali ke Alun-Alun Kota',
+              text: ps.map === 'hutan' ? 'Memasuki Area Hutan (50 Monster)' : 'Kembali ke Alun-Alun Kota (Area Aman)',
               life: 2.3
             };
           }
@@ -2222,17 +2226,50 @@ function isWalkable(x, y) {
       if (!window.__ultVolleys) window.__ultVolleys = [];
       if (!window.__monsters) {
         const mImg = new Image();
-        mImg.src = './monster-sprite.png?v=66';
+        mImg.src = './monster-sprite.png?v=69';
         window.__monsterImg = mImg;
         window.__monsterImgLoaded = false;
         mImg.onload = () => { window.__monsterImgLoaded = true; }; mImg.onerror = () => { window.__monsterImgLoaded = false; };
 
         const p1 = snapToBluePath(WORLD_W * 0.68, WORLD_H * 0.52);
         const p2 = snapToBluePath(WORLD_W * 0.34, WORLD_H * 0.68);
-        window.__monsters = [
-          { id: 'm1', level: 2, x: p1.x, y: p1.y, homeX: p1.x, homeY: p1.y, hp: 100, maxHp: 100, state: 'idle', facing: -1, animTimer: 0, frame: 0, atkCooldown: 0, atkAnim: 0, aggroTimer: 0, hitFlash: 0, deadTimer: 0 },
-          { id: 'm2', level: 3, x: p2.x, y: p2.y, homeX: p2.x, homeY: p2.y, hp: 100, maxHp: 100, state: 'idle', facing: 1,  animTimer: 0, frame: 0, atkCooldown: 0, atkAnim: 0, aggroTimer: 0, hitFlash: 0, deadTimer: 0 }
-        ];
+        // v69: Kota (plaza) dikosongkan dari monster; 50 monster hanya di Hutan + auto-respawn
+        window.__monsters = [];
+        window.__spawnHutanMonsters = function(targetCount) {
+          const count = targetCount || 50;
+          const out = [];
+          const zones = [
+            [0.18, 0.44, 0.28, 0.72], // Jalur kiri atas & tengah
+            [0.26, 0.56, 0.40, 0.88], // Jalur kiri bawah menuju portal
+            [0.42, 0.70, 0.30, 0.54], // Sekitar atas gubuk
+            [0.46, 0.78, 0.58, 0.90], // Bawah gubuk & persimpangan
+            [0.64, 0.88, 0.24, 0.46], // Dekat jembatan kanan atas
+            [0.72, 0.90, 0.56, 0.86]  // Jalur kanan bawah
+          ];
+          for (let i = 0; i < count; i++) {
+            const z = zones[i % zones.length];
+            let rx = WORLD_W * (z[0] + Math.random() * (z[1] - z[0]));
+            let ry = WORLD_H * (z[2] + Math.random() * (z[3] - z[2]));
+            if (typeof isHutanWalkable === 'function' && !isHutanWalkable(rx, ry)) {
+              for (let tries = 0; tries < 8; tries++) {
+                const tx = WORLD_W * (0.18 + Math.random() * 0.68);
+                const ty = WORLD_H * (0.28 + Math.random() * 0.62);
+                if (isHutanWalkable(tx, ty)) { rx = tx; ry = ty; break; }
+              }
+            }
+            const lv = 1 + (i % 5);
+            out.push({
+              id: 'hm_' + i + '_' + Math.floor(Math.random() * 9999),
+              level: lv,
+              x: rx, y: ry, homeX: rx, homeY: ry,
+              hp: 100, maxHp: 100,
+              state: 'idle', facing: (i % 2 === 0 ? -1 : 1),
+              animTimer: Math.random() * 0.6, frame: i % 4,
+              atkCooldown: 0, atkAnim: 0, aggroTimer: 0, hitFlash: 0, deadTimer: 0
+            });
+          }
+          window.__monsters = out;
+        };
       }
 
       const monsters = window.__monsters;
@@ -2824,5 +2861,459 @@ function isWalkable(x, y) {
   }, 200);
 })();
 </script>
+
+<script>
+(function() {
+  if (window.__pcControlsInstalled) return;
+  window.__pcControlsInstalled = true;
+
+  const STORAGE_KEY = 'byou_master_keybinds_v68';
+  const DEFAULT_BINDS = {
+    up: 'KeyW',
+    down: 'KeyS',
+    left: 'KeyA',
+    right: 'KeyD',
+    attack: 'KeyJ',
+    jump: 'Space',
+    blink: 'ShiftLeft',
+    ult: 'KeyU',
+    double: 'KeyQ',
+    heal: 'KeyE',
+    recall: 'KeyB'
+  };
+
+  const LABELS = {
+    up: 'Jalan Atas',
+    down: 'Jalan Bawah',
+    left: 'Jalan Kiri',
+    right: 'Jalan Kanan',
+    attack: 'Serang (Attack)',
+    jump: 'Lompat (Jump)',
+    blink: 'Blink / Dash',
+    ult: 'Ultimate',
+    double: 'Double Hero',
+    heal: 'Heal',
+    recall: 'Recall'
+  };
+
+  let binds = { ...DEFAULT_BINDS };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) binds = { ...DEFAULT_BINDS, ...JSON.parse(raw) };
+  } catch (e) {}
+
+  function saveBinds() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(binds)); } catch (e) {}
+  }
+
+  function formatKey(code) {
+    if (!code) return '-';
+    if (code.startsWith('Key')) return code.slice(3);
+    if (code.startsWith('Digit')) return code.slice(5);
+    if (code.startsWith('Arrow')) return code.replace('Arrow', 'Panah ');
+    if (code === 'Space') return 'Space';
+    if (code === 'ShiftLeft') return 'Shift L';
+    if (code === 'ShiftRight') return 'Shift R';
+    if (code === 'ControlLeft') return 'Ctrl L';
+    if (code === 'ControlRight') return 'Ctrl R';
+    return code;
+  }
+
+  const keys = Object.create(null);
+  let lastTrigger = 0;
+  let rebindingAction = null;
+
+  function clickById(id) {
+    const el = document.getElementById(id);
+    if (!el) return false;
+    try {
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+      return true;
+    } catch (e) {
+      el.click();
+      return true;
+    }
+  }
+
+  function triggerSkill(action) {
+    const now = performance.now();
+    if (now - lastTrigger < 120) return;
+    lastTrigger = now;
+
+    if (action === 'attack') {
+      if (typeof window.triggerAttack === 'function') return window.triggerAttack();
+      clickById('btn-attack');
+    } else if (action === 'jump') {
+      if (typeof window.triggerJump === 'function') return window.triggerJump();
+      clickById('btn-jump');
+    } else if (action === 'blink') {
+      if (typeof window.triggerBlink === 'function') return window.triggerBlink();
+      clickById('btn-blink');
+    } else if (action === 'ult') {
+      if (typeof window.triggerUltimate === 'function') return window.triggerUltimate();
+      clickById('btn-dash');
+    } else if (action === 'double') {
+      clickById('btn-double');
+    } else if (action === 'heal') {
+      clickById('btn-heal');
+    } else if (action === 'recall') {
+      clickById('btn-recall');
+    }
+  }
+
+  // Tombol kecil "Atur Kontrol" di pojok kiri bawah + modal pengaturan
+  const style = document.createElement('style');
+  style.textContent = `
+    #pc-ctrl-toggle {
+      position: fixed;
+      left: 12px;
+      bottom: 10px;
+      z-index: 9998;
+      background: rgba(15, 23, 42, 0.86);
+      color: #fde68a;
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font: 700 11px/1 system-ui, -apple-system, sans-serif;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+    #pc-ctrl-toggle:hover { background: rgba(30, 41, 59, 0.95); }
+    #pc-ctrl-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    #pc-ctrl-modal.open { display: flex; }
+    .pc-ctrl-card {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1.5px solid #fbbf24;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 380px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      padding: 14px 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    }
+    .pc-ctrl-card h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: #fbbf24;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pc-ctrl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 12px;
+    }
+    .pc-ctrl-key {
+      min-width: 92px;
+      text-align: center;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .pc-ctrl-key.listening {
+      background: #d97706;
+      color: #0f172a;
+      border-color: #fef08a;
+    }
+    .pc-ctrl-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+    .pc-ctrl-actions button {
+      background: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pc-ctrl-actions button.primary {
+      background: #d97706;
+      color: #0f172a;
+      border-color: #fbbf24;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const toggleBtn = document.createElement('button');
+  toggleBtn.id = 'pc-ctrl-toggle';
+  toggleBtn.type = 'button';
+  toggleBtn.textContent = '⌨ Atur Kontrol';
+
+  const modal = document.createElement('div');
+  modal.id = 'pc-ctrl-modal';
+  modal.innerHTML = `
+    <div class="pc-ctrl-card">
+      <h3><span>Pengaturan Kontrol Keyboard</span><span id="pc-ctrl-status" style="font-size:10px;color:#94a3b8;font-weight:600;">Klik tombol lalu tekan tuts</span></h3>
+      <div id="pc-ctrl-list"></div>
+      <div class="pc-ctrl-actions">
+        <button type="button" id="pc-ctrl-reset">Reset Default</button>
+        <button type="button" id="pc-ctrl-close" class="primary">Selesai</button>
+      </div>
+    </div>
+  `;
+
+  function renderList() {
+    const listEl = modal.querySelector('#pc-ctrl-list');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+    for (const action of Object.keys(LABELS)) {
+      const row = document.createElement('div');
+      row.className = 'pc-ctrl-row';
+      const lbl = document.createElement('span');
+      lbl.textContent = LABELS[action];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pc-ctrl-key' + (rebindingAction === action ? ' listening' : '');
+      btn.textContent = rebindingAction === action ? 'Tekan tuts...' : formatKey(binds[action]);
+      btn.onclick = () => {
+        rebindingAction = (rebindingAction === action) ? null : action;
+        const st = modal.querySelector('#pc-ctrl-status');
+        if (st) st.textContent = rebindingAction ? `Mengatur: ${LABELS[action]}` : 'Klik tombol lalu tekan tuts';
+        renderList();
+      };
+      row.appendChild(lbl);
+      row.appendChild(btn);
+      listEl.appendChild(row);
+    }
+  }
+
+  toggleBtn.onclick = () => {
+    modal.classList.add('open');
+    rebindingAction = null;
+    renderList();
+  };
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.classList.remove('open');
+      rebindingAction = null;
+    }
+  });
+  modal.querySelector('#pc-ctrl-close').onclick = () => {
+    modal.classList.remove('open');
+    rebindingAction = null;
+  };
+  modal.querySelector('#pc-ctrl-reset').onclick = () => {
+    binds = { ...DEFAULT_BINDS };
+    rebindingAction = null;
+    saveBinds();
+    const st = modal.querySelector('#pc-ctrl-status');
+    if (st) st.textContent = 'Kembali ke default';
+    renderList();
+  };
+
+  function mountUi() {
+    if (!document.getElementById('pc-ctrl-toggle')) document.body.appendChild(toggleBtn);
+    if (!document.getElementById('pc-ctrl-modal')) document.body.appendChild(modal);
+    if (matchMedia && matchMedia('(pointer: coarse)').matches) {
+      toggleBtn.style.display = 'none';
+    }
+  }
+  if (document.body) mountUi();
+  else document.addEventListener('DOMContentLoaded', mountUi);
+
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+    const code = e.code;
+
+    // Sedang merekam tombol baru di menu Pengaturan Kontrol
+    if (rebindingAction) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (code === 'Escape') {
+        rebindingAction = null;
+        renderList();
+        return;
+      }
+      binds[rebindingAction] = code;
+      saveBinds();
+      const st = modal.querySelector('#pc-ctrl-status');
+      if (st) st.textContent = `Tersimpan: ${LABELS[rebindingAction]} = ${formatKey(code)}`;
+      rebindingAction = null;
+      renderList();
+      return;
+    }
+
+    // Jika modal terbuka, jangan gerakkan hero
+    if (modal.classList.contains('open')) return;
+
+    const activeCodes = Object.values(binds);
+    if (activeCodes.includes(code) || ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(code)) {
+      e.preventDefault();
+    }
+
+    keys[code] = true;
+    if (e.repeat) return;
+
+    if (code === binds.attack) triggerSkill('attack');
+    else if (code === binds.jump) triggerSkill('jump');
+    else if (code === binds.blink) triggerSkill('blink');
+    else if (code === binds.ult) triggerSkill('ult');
+    else if (code === binds.double) triggerSkill('double');
+    else if (code === binds.heal) triggerSkill('heal');
+    else if (code === binds.recall) triggerSkill('recall');
+  }, { passive: false });
+
+  window.addEventListener('keyup', (e) => {
+    keys[e.code] = false;
+  });
+
+  window.addEventListener('blur', () => {
+    for (const prop of Object.keys(keys)) keys[prop] = false;
+  });
+
+  let lastT = performance.now();
+  function pcMoveTick(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+
+    if (!modal.classList.contains('open') && typeof player !== 'undefined' && typeof WORLD_W !== 'undefined' && typeof WORLD_H !== 'undefined') {
+      let dx = 0, dy = 0;
+      if (keys[binds.left] || keys['ArrowLeft']) dx -= 1;
+      if (keys[binds.right] || keys['ArrowRight']) dx += 1;
+      if (keys[binds.up] || keys['ArrowUp']) dy -= 1;
+      if (keys[binds.down] || keys['ArrowDown']) dy += 1;
+
+      if (dx !== 0 || dy !== 0) {
+        const len = Math.hypot(dx, dy);
+        dx /= len;
+        dy /= len;
+        const speed = (player.runSpeed || player.speed || 215);
+        const stepX = dx * speed * dt;
+        const stepY = dy * speed * dt;
+
+        const canMove = (typeof isWalkable === 'function') ? isWalkable : () => true;
+        const nx = Math.max(24, Math.min(WORLD_W - 24, player.x + stepX));
+        const ny = Math.max(24, Math.min(WORLD_H - 24, player.y + stepY));
+
+        if (canMove(nx, player.y)) player.x = nx;
+        if (canMove(player.x, ny)) player.y = ny;
+
+        if (Math.abs(dx) > 0.05) player.facing = dx > 0 ? 1 : -1;
+        if (!player.attackTime || player.attackTime <= 0) {
+          player.state = 'run';
+        }
+      }
+    }
+    requestAnimationFrame(pcMoveTick);
+  }
+  requestAnimationFrame(pcMoveTick);
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__v69HuntingHud) return;
+  window.__v69HuntingHud = true;
+
+  const ACTION_IDS = [
+    'action-zone',
+    'btn-attack',
+    'btn-jump',
+    'btn-dash',
+    'btn-skill-blink',
+    'btn-skill-burst',
+    'btn-skill-debuff'
+  ];
+
+  // Kontrol visibilitas instan (langsung hilang/muncul tanpa fade)
+  function syncActionButtons() {
+    const inHutan = (window.__currentMap === 'hutan');
+    const ms = window.__monsters || [];
+    const aliveCount = ms.filter(m => m && (m.hp || 0) > 0).length;
+    const showActions = inHutan && aliveCount > 0;
+
+    for (const id of ACTION_IDS) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      const targetDisp = showActions ? '' : 'none';
+      if (el.style.display !== targetDisp) {
+        el.style.display = targetDisp;
+      }
+    }
+  }
+
+  // Auto-respawn monster mati di Hutan agar populasi tetap sekitar 50 ekor
+  function maintainHutanMonsters() {
+    if (window.__currentMap !== 'hutan') {
+      if (window.__monsters && window.__monsters.length > 0) {
+        window.__monsters = [];
+      }
+      return;
+    }
+    const ms = window.__monsters || [];
+    if (ms.length < 50 && typeof window.__spawnHutanMonsters === 'function') {
+      window.__spawnHutanMonsters(50);
+      return;
+    }
+    for (const m of ms) {
+      if (!m) continue;
+      if ((m.hp || 0) <= 0) {
+        m.deadTimer = (m.deadTimer || 0) + 0.15;
+        if (m.deadTimer >= 2.2) {
+          m.deadTimer = 0;
+          m.hp = m.maxHp || 100;
+          m.state = 'idle';
+          m.hitFlash = 0;
+          m.aggroTimer = 0;
+          // Respawn di sekitar area hutan yang bisa dilewati
+          const WORLD_W = 1600, WORLD_H = 900;
+          let rx = m.homeX || (WORLD_W * 0.5);
+          let ry = m.homeY || (WORLD_H * 0.5);
+          if (typeof isHutanWalkable === 'function') {
+            for (let t = 0; t < 6; t++) {
+              const tx = WORLD_W * (0.14 + Math.random() * 0.76);
+              const ty = WORLD_H * (0.26 + Math.random() * 0.66);
+              if (isHutanWalkable(tx, ty)) { rx = tx; ry = ty; break; }
+            }
+          }
+          m.x = rx;
+          m.y = ry;
+        }
+      }
+    }
+  }
+
+  setInterval(() => {
+    maintainHutanMonsters();
+    syncActionButtons();
+  }, 150);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncActionButtons);
+  } else {
+    syncActionButtons();
+  }
+})();
+</script>
+
 </body>
 </html>
